@@ -57,6 +57,16 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        pitch: {
+          green: "hsl(var(--pitch-green))",
+          dark: "hsl(var(--pitch-dark))",
+        },
+        football: {
+          gold: "hsl(var(--football-gold))",
+        },
+        field: {
+          lines: "hsl(var(--field-lines))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",

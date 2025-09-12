@@ -1,14 +1,94 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useGameState } from '../hooks/useGameState';
+import { HomePage } from '../components/HomePage';
+import { GamePage } from '../components/GamePage';
+import { ResultPage } from '../components/ResultPage';
+import { LeaderboardPage } from '../components/LeaderboardPage';
+import { CreditShopPage } from '../components/CreditShopPage';
 
 const Index = () => {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
-    </div>
-  );
+  const {
+    gameState,
+    startNewGame,
+    revealNextTeam,
+    useHint,
+    submitAnswer,
+    skipLevel,
+    resetGame,
+    setGamePhase
+  } = useGameState();
+
+  const handlePurchaseCredits = (amount: number) => {
+    // In a real app, this would handle actual purchases
+    // For demo, we'll just add the credits
+    // This would be implemented with the game state
+  };
+
+  const renderCurrentPage = () => {
+    switch (gameState.gamePhase) {
+      case 'playing':
+        if (!gameState.currentPlayer) return null;
+        return (
+          <GamePage
+            player={gameState.currentPlayer}
+            revealedTeams={gameState.revealedTeams}
+            credits={gameState.credits}
+            level={gameState.currentLevel}
+            score={gameState.score}
+            onRevealNext={revealNextTeam}
+            onSubmitAnswer={submitAnswer}
+            onUseHint={useHint}
+            onSkipLevel={skipLevel}
+            onBackToMenu={() => setGamePhase('menu')}
+          />
+        );
+
+      case 'result':
+        if (!gameState.currentPlayer) return null;
+        return (
+          <ResultPage
+            isCorrect={true} // This would be determined by the game logic
+            playerName={gameState.currentPlayer.name}
+            pointsEarned={50} // This would come from the game result
+            creditsEarned={25} // This would come from the game result
+            currentLevel={gameState.currentLevel}
+            totalScore={gameState.score}
+            totalCredits={gameState.credits}
+            onNextLevel={startNewGame}
+            onBackToMenu={() => setGamePhase('menu')}
+          />
+        );
+
+      case 'leaderboard':
+        return (
+          <LeaderboardPage
+            onBackToMenu={() => setGamePhase('menu')}
+          />
+        );
+
+      case 'shop':
+        return (
+          <CreditShopPage
+            credits={gameState.credits}
+            onBackToMenu={() => setGamePhase('menu')}
+            onPurchaseCredits={handlePurchaseCredits}
+          />
+        );
+
+      default:
+        return (
+          <HomePage
+            credits={gameState.credits}
+            currentLevel={gameState.currentLevel}
+            score={gameState.score}
+            onStartGame={startNewGame}
+            onShowLeaderboard={() => setGamePhase('leaderboard')}
+            onShowShop={() => setGamePhase('shop')}
+          />
+        );
+    }
+  };
+
+  return renderCurrentPage();
 };
 
 export default Index;
