@@ -3,6 +3,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Coins, Zap, Gift, ShoppingCart, Home, Star } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import type { ReactNode } from 'react';
 
 interface CreditShopPageProps {
   credits: number;
@@ -15,7 +16,7 @@ interface ShopItem {
   name: string;
   description: string;
   cost: number;
-  icon: React.ReactNode;
+  icon: ReactNode;
   type: 'credits' | 'power-up' | 'cosmetic';
   popular?: boolean;
 }

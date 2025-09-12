@@ -204,7 +204,7 @@ export const GamePage = ({
               placeholder="Inserisci il nome del calciatore..."
               value={answer}
               onChange={(e) => setAnswer(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && handleSubmit()}
+              onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
               className="bg-background/50 border-pitch-green/50 focus:border-pitch-green"
             />
             <div className="flex gap-3">
