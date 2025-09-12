@@ -134,15 +134,11 @@ export const GamePage = ({
           </div>
           
           {canRevealMore && (
-            <Button 
-              variant="outline" 
-              className="w-full mt-4 border-pitch-green text-pitch-green hover:bg-pitch-green hover:text-primary-foreground"
-              onClick={handleRevealNext}
-              disabled={credits < 5}
-            >
-              <Eye className="mr-2" size={16} />
-              Rivela prossima squadra (5 crediti)
-            </Button>
+            <div className="mt-4 p-3 bg-accent/20 rounded-lg text-center">
+              <p className="text-sm text-muted-foreground">
+                💡 Suggerimento: Se sbagli risposta, verrà rivelata automaticamente la prossima squadra!
+              </p>
+            </div>
           )}
         </Card>
 

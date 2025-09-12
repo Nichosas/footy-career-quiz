@@ -82,6 +82,14 @@ export const useGameState = () => {
         timeBonus: teamBonus
       };
     } else {
+      // Auto-reveal next team after wrong answer if available
+      if (gameState.revealedTeams < (gameState.currentPlayer?.career.length || 0)) {
+        setGameState(prev => ({
+          ...prev,
+          revealedTeams: prev.revealedTeams + 1
+        }));
+      }
+      
       return {
         correct: false,
         pointsEarned: 0,

@@ -63,14 +63,6 @@ export const CreditShopPage = ({ credits, onBackToMenu, onPurchaseCredits }: Cre
       cost: 75,
       icon: <Star className="text-football-gold" size={24} />,
       type: 'power-up'
-    },
-    {
-      id: 'reveal-all',
-      name: 'Rivela Tutto',
-      description: 'Mostra tutta la carriera del calciatore',
-      cost: 100,
-      icon: <Gift className="text-destructive" size={24} />,
-      type: 'power-up'
     }
   ];
 
@@ -194,7 +186,7 @@ export const CreditShopPage = ({ credits, onBackToMenu, onPurchaseCredits }: Cre
               <p>• Completa i livelli per guadagnare crediti</p>
               <p>• Più veloce indovini, più crediti ottieni</p>
               <p>• Usa meno indizi per bonus maggiori</p>
-              <p>• Torna ogni giorno per crediti bonus</p>
+              <p>• Ora le squadre si rivelano automaticamente dopo risposte sbagliate!</p>
             </div>
           </div>
         </Card>
