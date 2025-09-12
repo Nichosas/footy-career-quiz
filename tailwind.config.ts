@@ -68,10 +68,9 @@ export default {
           lines: "hsl(var(--field-lines))",
         },
       },
-      borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+      boxShadow: {
+        'game': '0 20px 40px -10px hsl(var(--primary) / 0.3)',
+        'card': '0 10px 25px -5px hsl(210 20% 4% / 0.4)',
       },
       keyframes: {
         "accordion-down": {
