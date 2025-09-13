@@ -9,6 +9,7 @@ interface HomePageProps {
   onStartGame: () => void;
   onShowLeaderboard: () => void;
   onShowShop: () => void;
+  onShowRules: () => void;
 }
 
 export const HomePage = ({ 
@@ -17,7 +18,8 @@ export const HomePage = ({
   score, 
   onStartGame, 
   onShowLeaderboard, 
-  onShowShop 
+  onShowShop,
+  onShowRules 
 }: HomePageProps) => {
   return (
     <div className="min-h-screen field-pattern flex flex-col items-center justify-center p-4">
@@ -90,6 +92,7 @@ export const HomePage = ({
           variant="ghost" 
           size="sm"
           className="w-full text-muted-foreground hover:text-foreground"
+          onClick={onShowRules}
         >
           <BookOpen className="mr-2" size={16} />
           Come si gioca

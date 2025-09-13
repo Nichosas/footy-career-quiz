@@ -22,7 +22,7 @@ export interface GameState {
   score: number;
   hintsUsed: number;
   isGameActive: boolean;
-  gamePhase: 'menu' | 'playing' | 'result' | 'leaderboard' | 'shop';
+  gamePhase: 'menu' | 'playing' | 'result' | 'leaderboard' | 'shop' | 'rules';
 }
 
 export interface GameResult {

@@ -57,7 +57,7 @@ export const useGameState = () => {
   };
 
   const submitAnswer = (answer: string): GameResult => {
-    const isCorrect = gameState.currentPlayer?.name.toLowerCase().includes(answer.toLowerCase()) || false;
+    const isCorrect = gameState.currentPlayer?.name.toLowerCase() === answer.toLowerCase().trim() || false;
     
     if (isCorrect) {
       const basePoints = 100;
@@ -115,6 +115,13 @@ export const useGameState = () => {
     setGameState(initialGameState);
   };
 
+  const purchaseCredits = (amount: number) => {
+    setGameState(prev => ({
+      ...prev,
+      credits: prev.credits + amount
+    }));
+  };
+
   const setGamePhase = (phase: GameState['gamePhase']) => {
     setGameState(prev => ({ ...prev, gamePhase: phase }));
   };
@@ -127,6 +134,7 @@ export const useGameState = () => {
     submitAnswer,
     skipLevel,
     resetGame,
-    setGamePhase
+    setGamePhase,
+    purchaseCredits
   };
 };

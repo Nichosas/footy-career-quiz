@@ -4,6 +4,7 @@ import { GamePage } from '../components/GamePage';
 import { ResultPage } from '../components/ResultPage';
 import { LeaderboardPage } from '../components/LeaderboardPage';
 import { CreditShopPage } from '../components/CreditShopPage';
+import { RulesPage } from '../components/RulesPage';
 
 const Index = () => {
   const {
@@ -14,13 +15,12 @@ const Index = () => {
     submitAnswer,
     skipLevel,
     resetGame,
-    setGamePhase
+    setGamePhase,
+    purchaseCredits
   } = useGameState();
 
   const handlePurchaseCredits = (amount: number) => {
-    // In a real app, this would handle actual purchases
-    // For demo, we'll just add the credits
-    // This would be implemented with the game state
+    purchaseCredits(amount);
   };
 
   const renderCurrentPage = () => {
@@ -74,6 +74,13 @@ const Index = () => {
           />
         );
 
+      case 'rules':
+        return (
+          <RulesPage
+            onBackToMenu={() => setGamePhase('menu')}
+          />
+        );
+
       default:
         return (
           <HomePage
@@ -83,6 +90,7 @@ const Index = () => {
             onStartGame={startNewGame}
             onShowLeaderboard={() => setGamePhase('leaderboard')}
             onShowShop={() => setGamePhase('shop')}
+            onShowRules={() => setGamePhase('rules')}
           />
         );
     }

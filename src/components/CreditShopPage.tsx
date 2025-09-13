@@ -27,7 +27,7 @@ export const CreditShopPage = ({ credits, onBackToMenu, onPurchaseCredits }: Cre
       id: 'credits-small',
       name: '100 Crediti',
       description: 'Pacchetto base di crediti per continuare a giocare',
-      cost: 0, // Free for demo
+      cost: 2.99,
       icon: <Coins className="text-football-gold" size={24} />,
       type: 'credits'
     },
@@ -35,7 +35,7 @@ export const CreditShopPage = ({ credits, onBackToMenu, onPurchaseCredits }: Cre
       id: 'credits-medium',
       name: '500 Crediti',
       description: 'Pacchetto conveniente per molti indizi e salti',
-      cost: 0, // Free for demo
+      cost: 6.99,
       icon: <Coins className="text-football-gold" size={24} />,
       type: 'credits',
       popular: true
@@ -44,7 +44,7 @@ export const CreditShopPage = ({ credits, onBackToMenu, onPurchaseCredits }: Cre
       id: 'credits-large',
       name: '1000 Crediti',
       description: 'Il pacchetto migliore per i giocatori più esperti',
-      cost: 0, // Free for demo
+      cost: 10.99,
       icon: <Coins className="text-football-gold" size={24} />,
       type: 'credits'
     },
@@ -68,12 +68,12 @@ export const CreditShopPage = ({ credits, onBackToMenu, onPurchaseCredits }: Cre
 
   const handlePurchase = (item: ShopItem) => {
     if (item.type === 'credits') {
-      // For demo purposes, give free credits
+      // Simulate purchase - in real app would integrate with payment system
       const amount = parseInt(item.name.split(' ')[0]);
       onPurchaseCredits?.(amount);
       toast({
-        title: "Crediti aggiunti!",
-        description: `Hai ricevuto ${amount} crediti gratuiti!`,
+        title: "Acquisto completato!",
+        description: `Hai acquistato ${amount} crediti per €${item.cost}!`,
       });
     } else if (item.cost <= credits) {
       toast({
@@ -148,9 +148,9 @@ export const CreditShopPage = ({ credits, onBackToMenu, onPurchaseCredits }: Cre
                 <div className="text-right space-y-2">
                   <div className="text-lg font-bold">
                     {item.type === 'credits' ? (
-                      <Badge className="bg-pitch-green text-primary-foreground">
-                        GRATIS
-                      </Badge>
+                      <div className="text-pitch-green">
+                        €{item.cost}
+                      </div>
                     ) : (
                       <div className="flex items-center gap-1 text-football-gold">
                         <Coins size={16} />
@@ -170,7 +170,7 @@ export const CreditShopPage = ({ credits, onBackToMenu, onPurchaseCredits }: Cre
                     onClick={() => handlePurchase(item)}
                     disabled={item.type !== 'credits' && item.cost > credits}
                   >
-                    {item.type === 'credits' ? 'Prendi' : 'Acquista'}
+                    {item.type === 'credits' ? 'Acquista' : 'Acquista'}
                   </Button>
                 </div>
               </div>
