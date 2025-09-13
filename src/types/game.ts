@@ -6,6 +6,8 @@ export interface Player {
   birthYear: number;
   career: Team[];
   difficulty: 'easy' | 'medium' | 'hard';
+  curiosity?: string;
+  isRetro?: boolean;
 }
 
 export interface Team {
@@ -22,7 +24,12 @@ export interface GameState {
   score: number;
   hintsUsed: number;
   isGameActive: boolean;
-  gamePhase: 'menu' | 'playing' | 'result' | 'leaderboard' | 'shop' | 'rules';
+  gamePhase: 'menu' | 'playing' | 'result' | 'leaderboard' | 'shop' | 'rules' | 'mode-selection';
+  gameMode: 'classic' | 'retro' | 'survival';
+  lives: number;
+  streak: number;
+  timeLeft: number;
+  survivalScore: number;
 }
 
 export interface GameResult {
@@ -30,6 +37,8 @@ export interface GameResult {
   pointsEarned: number;
   creditsEarned: number;
   timeBonus: number;
+  curiosity?: string;
+  streak?: number;
 }
 
 export interface LeaderboardEntry {
@@ -40,7 +49,14 @@ export interface LeaderboardEntry {
 }
 
 export interface Hint {
-  type: 'nationality' | 'position' | 'birthYear' | 'nextTeam';
+  type: 'nationality' | 'position' | 'birthYear' | 'nextTeam' | 'extraLife';
   cost: number;
   description: string;
+}
+
+export interface GameMode {
+  id: 'classic' | 'retro' | 'survival';
+  name: string;
+  description: string;
+  icon: string;
 }

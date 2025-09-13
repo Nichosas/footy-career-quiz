@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Player } from '../types/game';
-import { Eye, Lightbulb, SkipForward, Coins, Target, Trophy } from 'lucide-react';
+import { Eye, Lightbulb, SkipForward, Coins, Target, Trophy, Timer, Heart, Zap } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 interface GamePageProps {
@@ -13,11 +13,17 @@ interface GamePageProps {
   credits: number;
   level: number;
   score: number;
+  gameMode: 'classic' | 'retro' | 'survival';
+  lives?: number;
+  streak?: number;
+  timeLeft?: number;
+  survivalScore?: number;
   onRevealNext: () => void;
-  onSubmitAnswer: (answer: string) => { correct: boolean; pointsEarned: number; creditsEarned: number };
+  onSubmitAnswer: (answer: string) => { correct: boolean; pointsEarned: number; creditsEarned: number; curiosity?: string; streak?: number };
   onUseHint: (cost: number) => void;
   onSkipLevel: () => void;
   onBackToMenu: () => void;
+  onBuyExtraLife?: () => void;
 }
 
 export const GamePage = ({ 
@@ -26,11 +32,17 @@ export const GamePage = ({
   credits, 
   level,
   score,
+  gameMode,
+  lives = 1,
+  streak = 0,
+  timeLeft = 20,
+  survivalScore = 0,
   onRevealNext, 
   onSubmitAnswer, 
   onUseHint, 
   onSkipLevel,
-  onBackToMenu 
+  onBackToMenu,
+  onBuyExtraLife
 }: GamePageProps) => {
   const [answer, setAnswer] = useState('');
   const [showHints, setShowHints] = useState<{ [key: string]: boolean }>({});
@@ -46,10 +58,29 @@ export const GamePage = ({
     }
 
     const result = onSubmitAnswer(answer);
-    if (!result.correct) {
+    if (result.correct) {
+      if (result.curiosity) {
+        toast({
+          title: "Risposta corretta! 🎉",
+          description: `Curiosità: ${result.curiosity}`,
+          duration: 3000
+        });
+      }
+      if (gameMode === 'survival' && result.streak && result.streak % 5 === 0) {
+        toast({
+          title: "COMBO BONUS! 🔥",
+          description: `${result.streak} risposte consecutive! +5 punti bonus`,
+          duration: 2000
+        });
+      }
+    } else {
+      const description = gameMode === 'survival' 
+        ? "Game Over! Hai perso la tua unica vita"
+        : "Riprova o usa un indizio per aiutarti";
+      
       toast({
         title: "Risposta sbagliata",
-        description: "Riprova o usa un indizio per aiutarti",
+        description,
         variant: "destructive"
       });
       setAnswer('');
@@ -89,6 +120,26 @@ export const GamePage = ({
   const canRevealMore = revealedTeams < player.career.length;
   const difficulty = level <= 3 ? 'Facile' : level <= 7 ? 'Medio' : 'Difficile';
   const difficultyColor = level <= 3 ? 'bg-pitch-green' : level <= 7 ? 'bg-football-gold' : 'bg-destructive';
+  
+  const getModeDisplay = () => {
+    switch (gameMode) {
+      case 'classic': return 'Classica';
+      case 'retro': return 'Retro';
+      case 'survival': return 'Sopravvivenza';
+      default: return 'Classica';
+    }
+  };
+
+  const getTimerColor = () => {
+    if (timeLeft > 10) return 'text-pitch-green';
+    if (timeLeft > 5) return 'text-football-gold';
+    return 'text-destructive';
+  };
+
+  const getTimerBorderClass = () => {
+    if (timeLeft <= 3) return 'border-destructive border-2 animate-pulse';
+    return '';
+  };
 
   return (
     <div className="min-h-screen field-pattern p-4">
@@ -96,16 +147,41 @@ export const GamePage = ({
         {/* Header */}
         <div className="flex justify-between items-center">
           <div className="space-y-1">
-            <h1 className="text-2xl font-bold text-pitch-green">Livello {level}</h1>
+            <h1 className="text-2xl font-bold text-pitch-green">
+              {gameMode === 'survival' ? 'Sopravvivenza' : `Livello ${level}`}
+            </h1>
             <Badge className={`${difficultyColor} text-white`}>
-              {difficulty}
+              {getModeDisplay()} - {difficulty}
             </Badge>
           </div>
           <div className="flex gap-4 text-sm">
-            <div className="flex items-center gap-1 text-football-gold">
-              <Trophy size={16} />
-              {score}
-            </div>
+            {gameMode === 'survival' ? (
+              <>
+                <div className="flex items-center gap-1 text-destructive">
+                  <Heart size={16} />
+                  {lives}
+                </div>
+                <div className="flex items-center gap-1 text-football-gold">
+                  <Zap size={16} />
+                  {streak}
+                </div>
+                <div className={`flex items-center gap-1 ${getTimerColor()}`}>
+                  <Timer size={16} />
+                  {timeLeft}s
+                </div>
+                <div className="flex items-center gap-1 text-pitch-green">
+                  <Trophy size={16} />
+                  {survivalScore}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-1 text-football-gold">
+                  <Trophy size={16} />
+                  {score}
+                </div>
+              </>
+            )}
             <div className="flex items-center gap-1 text-football-gold">
               <Coins size={16} />
               {credits}
@@ -179,21 +255,34 @@ export const GamePage = ({
               {showHints.birthYear ? `${player.birthYear}` : 'Anno nascita (20)'}
             </Button>
             
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
-              onClick={onSkipLevel}
-              disabled={credits < 50}
-            >
-              <SkipForward className="mr-2" size={14} />
-              Salta (50)
-            </Button>
+            {gameMode === 'survival' && onBuyExtraLife ? (
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                onClick={onBuyExtraLife}
+                disabled={credits < 50}
+              >
+                <Heart className="mr-2" size={14} />
+                Vita Extra (50)
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                onClick={onSkipLevel}
+                disabled={credits < 50}
+              >
+                <SkipForward className="mr-2" size={14} />
+                Salta (50)
+              </Button>
+            )}
           </div>
         </Card>
 
         {/* Answer Section */}
-        <Card className="team-card p-6">
+        <Card className={`team-card p-6 ${getTimerBorderClass()}`}>
           <h3 className="text-lg font-bold mb-4">Chi è questo calciatore?</h3>
           <div className="space-y-4">
             <Input
@@ -223,7 +312,16 @@ export const GamePage = ({
 
         {/* Progress indicator */}
         <div className="text-center text-sm text-muted-foreground">
-          Squadre rivelate: {revealedTeams} / {player.career.length}
+          {gameMode === 'survival' ? (
+            <div className="space-y-1">
+              <div>Sopravvivenza • Streak: {streak} • Punteggio: {survivalScore}</div>
+              <div className={getTimerColor()}>
+                ⏱️ Tempo rimasto: {timeLeft}s {timeLeft <= 3 && '🔥'}
+              </div>
+            </div>
+          ) : (
+            <div>Squadre rivelate: {revealedTeams} / {player.career.length}</div>
+          )}
         </div>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { ResultPage } from '../components/ResultPage';
 import { LeaderboardPage } from '../components/LeaderboardPage';
 import { CreditShopPage } from '../components/CreditShopPage';
 import { RulesPage } from '../components/RulesPage';
+import { ModeSelectionPage } from '../components/ModeSelectionPage';
 
 const Index = () => {
   const {
@@ -16,7 +17,9 @@ const Index = () => {
     skipLevel,
     resetGame,
     setGamePhase,
-    purchaseCredits
+    purchaseCredits,
+    setGameMode,
+    buyExtraLife
   } = useGameState();
 
   const handlePurchaseCredits = (amount: number) => {
@@ -34,11 +37,17 @@ const Index = () => {
             credits={gameState.credits}
             level={gameState.currentLevel}
             score={gameState.score}
+            gameMode={gameState.gameMode}
+            lives={gameState.lives}
+            streak={gameState.streak}
+            timeLeft={gameState.timeLeft}
+            survivalScore={gameState.survivalScore}
             onRevealNext={revealNextTeam}
             onSubmitAnswer={submitAnswer}
             onUseHint={useHint}
             onSkipLevel={skipLevel}
             onBackToMenu={() => setGamePhase('menu')}
+            onBuyExtraLife={buyExtraLife}
           />
         );
 
@@ -81,13 +90,26 @@ const Index = () => {
           />
         );
 
+      case 'mode-selection':
+        return (
+          <ModeSelectionPage
+            onSelectMode={(mode) => {
+              setGameMode(mode);
+              setGamePhase('menu');
+            }}
+            onBackToMenu={() => setGamePhase('menu')}
+          />
+        );
+
       default:
         return (
           <HomePage
             credits={gameState.credits}
             currentLevel={gameState.currentLevel}
             score={gameState.score}
-            onStartGame={startNewGame}
+            gameMode={gameState.gameMode}
+            onStartGame={() => startNewGame(gameState.gameMode)}
+            onShowModeSelection={() => setGamePhase('mode-selection')}
             onShowLeaderboard={() => setGamePhase('leaderboard')}
             onShowShop={() => setGamePhase('shop')}
             onShowRules={() => setGamePhase('rules')}

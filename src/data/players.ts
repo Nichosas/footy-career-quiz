@@ -744,11 +744,185 @@ export const players: Player[] = [
   }
 ];
 
+// Retro players (careers ending by 2015)
+const retroPlayers: Player[] = [
+  {
+    id: 'retro-1',
+    name: 'Paolo Maldini',
+    nationality: 'Italia',
+    position: 'Difensore',
+    birthYear: 1968,
+    difficulty: 'easy',
+    isRetro: true,
+    curiosity: 'Ha giocato per 25 anni con la stessa maglia del Milan, record assoluto.',
+    career: [
+      { name: 'Milan', years: '1984-2009' }
+    ]
+  },
+  {
+    id: 'retro-2',
+    name: 'Zinedine Zidane',
+    nationality: 'Francia',
+    position: 'Centrocampista',
+    birthYear: 1972,
+    difficulty: 'easy',
+    isRetro: true,
+    curiosity: 'Ha vinto il Pallone d\'Oro nel 1998, anno in cui vinse anche i Mondiali.',
+    career: [
+      { name: 'Cannes', years: '1989-1992' },
+      { name: 'Bordeaux', years: '1992-1996' },
+      { name: 'Juventus', years: '1996-2001' },
+      { name: 'Real Madrid', years: '2001-2006' }
+    ]
+  },
+  {
+    id: 'retro-3',
+    name: 'Ronaldinho',
+    nationality: 'Brasile',
+    position: 'Attaccante',
+    birthYear: 1980,
+    difficulty: 'easy',
+    isRetro: true,
+    curiosity: 'È stato il primo giocatore a ricevere una standing ovation al Santiago Bernabéu da tifoso avversario.',
+    career: [
+      { name: 'Grêmio', years: '1998-2001' },
+      { name: 'Paris Saint-Germain', years: '2001-2003' },
+      { name: 'Barcelona', years: '2003-2008' },
+      { name: 'Milan', years: '2008-2011' },
+      { name: 'Flamengo', years: '2011-2012' },
+      { name: 'Atlético Mineiro', years: '2012-2014' },
+      { name: 'Querétaro', years: '2014-2015' }
+    ]
+  },
+  {
+    id: 'retro-4',
+    name: 'Andrea Pirlo',
+    nationality: 'Italia',
+    position: 'Centrocampista',
+    birthYear: 1979,
+    difficulty: 'medium',
+    isRetro: true,
+    curiosity: 'È considerato uno dei migliori registi di tutti i tempi, maestro dei passaggi lunghi.',
+    career: [
+      { name: 'Brescia', years: '1995-1998' },
+      { name: 'Inter', years: '1998-1999' },
+      { name: 'Reggina', years: '1999-2000' },
+      { name: 'Brescia', years: '2000-2001' },
+      { name: 'Milan', years: '2001-2011' },
+      { name: 'Juventus', years: '2011-2015' }
+    ]
+  },
+  {
+    id: 'retro-5',
+    name: 'Steven Gerrard',
+    nationality: 'Inghilterra',
+    position: 'Centrocampista',
+    birthYear: 1980,
+    difficulty: 'medium',
+    isRetro: true,
+    curiosity: 'Ha segnato 186 gol in 710 partite con il Liverpool, record per un centrocampista del club.',
+    career: [
+      { name: 'Liverpool', years: '1998-2015' }
+    ]
+  },
+  {
+    id: 'retro-6',
+    name: 'Xavi Hernandez',
+    nationality: 'Spagna',
+    position: 'Centrocampista',
+    birthYear: 1980,
+    difficulty: 'medium',
+    isRetro: true,
+    curiosity: 'Ha effettuato oltre 91% di passaggi riusciti nella sua carriera, uno dei più alti di sempre.',
+    career: [
+      { name: 'Barcelona', years: '1998-2015' }
+    ]
+  },
+  {
+    id: 'retro-7',
+    name: 'Kaká',
+    nationality: 'Brasile',
+    position: 'Centrocampista',
+    birthYear: 1982,
+    difficulty: 'medium',
+    isRetro: true,
+    curiosity: 'È stato l\'ultimo giocatore a vincere il Pallone d\'Oro prima dell\'era Messi-Ronaldo.',
+    career: [
+      { name: 'São Paulo', years: '2001-2003' },
+      { name: 'Milan', years: '2003-2009' },
+      { name: 'Real Madrid', years: '2009-2013' },
+      { name: 'Milan', years: '2013-2014' },
+      { name: 'New York City FC', years: '2014' },
+      { name: 'São Paulo', years: '2014-2015' }
+    ]
+  },
+  {
+    id: 'retro-8',
+    name: 'Didier Drogba',
+    nationality: 'Costa d\'Avorio',
+    position: 'Attaccante',
+    birthYear: 1978,
+    difficulty: 'medium',
+    isRetro: true,
+    curiosity: 'Ha segnato in 4 finali di FA Cup consecutive, record imbattuto.',
+    career: [
+      { name: 'Le Mans', years: '1999-2002' },
+      { name: 'Guingamp', years: '2002-2003' },
+      { name: 'Marseille', years: '2003-2004' },
+      { name: 'Chelsea', years: '2004-2012' },
+      { name: 'Shanghai Shenhua', years: '2012-2013' },
+      { name: 'Galatasaray', years: '2013-2014' },
+      { name: 'Chelsea', years: '2014-2015' }
+    ]
+  },
+  {
+    id: 'retro-9',
+    name: 'Philipp Lahm',
+    nationality: 'Germania',
+    position: 'Difensore',
+    birthYear: 1983,
+    difficulty: 'hard',
+    isRetro: true,
+    curiosity: 'È stato capitano in tutte le finali vinte: Mondiale 2014, Champions 2013, 8 Bundesliga.',
+    career: [
+      { name: 'Bayern Munich', years: '2002-2004' },
+      { name: 'Stuttgart', years: '2003-2005' },
+      { name: 'Bayern Munich', years: '2005-2017' }
+    ]
+  },
+  {
+    id: 'retro-10',
+    name: 'Arjen Robben',
+    nationality: 'Olanda',
+    position: 'Attaccante',
+    birthYear: 1984,
+    difficulty: 'hard',
+    isRetro: true,
+    curiosity: 'Il suo "taglio verso l\'interno" dal lato destro è diventato un marchio di fabbrica iconico.',
+    career: [
+      { name: 'Groningen', years: '2000-2002' },
+      { name: 'PSV', years: '2002-2004' },
+      { name: 'Chelsea', years: '2004-2007' },
+      { name: 'Real Madrid', years: '2007-2009' },
+      { name: 'Bayern Munich', years: '2009-2019' }
+    ]
+  }
+];
+
 export const getPlayersByDifficulty = (difficulty: 'easy' | 'medium' | 'hard'): Player[] => {
   return players.filter(player => player.difficulty === difficulty);
 };
 
+export const getRetroPlayersByDifficulty = (difficulty: 'easy' | 'medium' | 'hard'): Player[] => {
+  return retroPlayers.filter(player => player.difficulty === difficulty);
+};
+
 export const getRandomPlayer = (difficulty: 'easy' | 'medium' | 'hard'): Player => {
   const filteredPlayers = getPlayersByDifficulty(difficulty);
+  return filteredPlayers[Math.floor(Math.random() * filteredPlayers.length)];
+};
+
+export const getRandomRetroPlayer = (difficulty: 'easy' | 'medium' | 'hard'): Player => {
+  const filteredPlayers = getRetroPlayersByDifficulty(difficulty);
   return filteredPlayers[Math.floor(Math.random() * filteredPlayers.length)];
 };
