@@ -5,9 +5,11 @@ import { GamePage } from '../components/GamePage';
 import { ResultPage } from '../components/ResultPage';
 import { LeaderboardPage } from '../components/LeaderboardPage';
 import { CreditShopPage } from '../components/CreditShopPage';
+import { EnergyShopPage } from '../components/EnergyShopPage';
 import { RulesPage } from '../components/RulesPage';
 import { ModeSelectionPage } from '../components/ModeSelectionPage';
 import { GameResult } from '../types/game';
+import { toast } from '@/hooks/use-toast';
 
 const Index = () => {
   const [lastResult, setLastResult] = useState<GameResult | null>(null);
@@ -23,7 +25,10 @@ const Index = () => {
     setGamePhase,
     purchaseCredits,
     setGameMode,
-    buyExtraLife
+    buyExtraLife,
+    buyEnergy,
+    getTimeToNextEnergy,
+    updateEnergy
   } = useGameState();
 
   const handleSubmitAnswer = (answer: string) => {
@@ -32,9 +37,22 @@ const Index = () => {
     return result;
   };
 
+  const handleStartGame = () => {
+    const success = startNewGame(gameState.gameMode);
+    if (!success) {
+      toast({
+        title: "Energia insufficiente",
+        description: "Hai bisogno di almeno 1 unità di energia per giocare",
+        variant: "destructive"
+      });
+      setGamePhase('energy-shop');
+    }
+    return success;
+  };
+
   const handleNextLevel = () => {
     setLastResult(null);
-    startNewGame(gameState.gameMode);
+    handleStartGame();
   };
 
   const handlePurchaseCredits = (amount: number) => {
@@ -57,6 +75,7 @@ const Index = () => {
             streak={gameState.streak}
             timeLeft={gameState.timeLeft}
             survivalScore={gameState.survivalScore}
+            energy={gameState.energy.current}
             onRevealNext={revealNextTeam}
             onSubmitAnswer={handleSubmitAnswer}
             onUseHint={useHint}
@@ -115,18 +134,31 @@ const Index = () => {
           />
         );
 
+      case 'energy-shop':
+        return (
+          <EnergyShopPage
+            energy={gameState.energy}
+            credits={gameState.credits}
+            timeToNextEnergy={getTimeToNextEnergy()}
+            onBuyEnergy={buyEnergy}
+            onBackToMenu={() => setGamePhase('menu')}
+          />
+        );
+
       default:
         return (
           <HomePage
             credits={gameState.credits}
-            currentLevel={gameState.currentLevel}
-            score={gameState.score}
+            currentLevel={gameState.modeProgress[gameState.gameMode].level}
+            score={gameState.modeProgress[gameState.gameMode].totalScore}
+            energy={gameState.energy.current}
             gameMode={gameState.gameMode}
-            onStartGame={() => startNewGame(gameState.gameMode)}
+            onStartGame={handleStartGame}
             onShowModeSelection={() => setGamePhase('mode-selection')}
             onShowLeaderboard={() => setGamePhase('leaderboard')}
             onShowShop={() => setGamePhase('shop')}
             onShowRules={() => setGamePhase('rules')}
+            onShowEnergyShop={() => setGamePhase('energy-shop')}
           />
         );
     }

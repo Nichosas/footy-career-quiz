@@ -6,24 +6,28 @@ interface HomePageProps {
   credits: number;
   currentLevel: number;
   score: number;
+  energy: number;
   gameMode: 'classic' | 'retro' | 'survival';
   onStartGame: () => void;
   onShowModeSelection: () => void;
   onShowLeaderboard: () => void;
   onShowShop: () => void;
   onShowRules: () => void;
+  onShowEnergyShop: () => void;
 }
 
 export const HomePage = ({ 
   credits, 
   currentLevel, 
   score, 
+  energy,
   gameMode,
   onStartGame, 
   onShowModeSelection,
   onShowLeaderboard, 
   onShowShop,
-  onShowRules 
+  onShowRules,
+  onShowEnergyShop
 }: HomePageProps) => {
   
   const getModeDisplay = () => {
@@ -60,21 +64,27 @@ export const HomePage = ({
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-3 gap-3">
-          <Card className="team-card text-center p-3">
-            <div className="text-2xl font-bold text-pitch-green">{currentLevel}</div>
+        <div className="grid grid-cols-4 gap-2">
+          <Card className="team-card text-center p-2">
+            <div className="text-lg font-bold text-pitch-green">{currentLevel}</div>
             <div className="text-xs text-muted-foreground">Livello</div>
           </Card>
-          <Card className="team-card text-center p-3">
-            <div className="text-2xl font-bold text-football-gold">{score}</div>
+          <Card className="team-card text-center p-2">
+            <div className="text-lg font-bold text-football-gold">{score}</div>
             <div className="text-xs text-muted-foreground">Punti</div>
           </Card>
-          <Card className="team-card text-center p-3 cursor-pointer hover:scale-110 transition-transform" onClick={onShowShop}>
-            <div className="text-2xl font-bold text-football-gold flex items-center justify-center gap-1">
-              <Coins size={20} />
+          <Card className="team-card text-center p-2 cursor-pointer hover:scale-110 transition-transform" onClick={onShowShop}>
+            <div className="text-lg font-bold text-football-gold flex items-center justify-center gap-1">
+              <Coins size={16} />
               {credits}
             </div>
             <div className="text-xs text-muted-foreground">Crediti</div>
+          </Card>
+          <Card className="team-card text-center p-2 cursor-pointer hover:scale-110 transition-transform" onClick={onShowEnergyShop}>
+            <div className={`text-lg font-bold flex items-center justify-center gap-1 ${energy > 5 ? 'text-pitch-green' : energy > 0 ? 'text-football-gold' : 'text-destructive'}`}>
+              ⚡ {energy}
+            </div>
+            <div className="text-xs text-muted-foreground">Energia</div>
           </Card>
         </div>
 
@@ -136,27 +146,6 @@ export const HomePage = ({
           Come si gioca
         </Button>
 
-        {/* Mode-specific info */}
-        {gameMode !== 'survival' && (
-          <div className="text-center text-sm text-muted-foreground">
-            <div className="mb-2">Difficoltà attuale:</div>
-            <div className="flex justify-center gap-2">
-              {['Facile', 'Medio', 'Difficile'].map((level, index) => (
-                <div 
-                  key={level}
-                  className={`px-3 py-1 rounded-full text-xs ${
-                    currentLevel <= 3 && index === 0 ? 'bg-pitch-green text-primary-foreground' :
-                    currentLevel > 3 && currentLevel <= 7 && index === 1 ? 'bg-football-gold text-primary-foreground' :
-                    currentLevel > 7 && index === 2 ? 'bg-destructive text-destructive-foreground' :
-                    'bg-muted text-muted-foreground'
-                  }`}
-                >
-                  {level}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
         
         {gameMode === 'survival' && (
           <div className="text-center text-sm text-destructive">

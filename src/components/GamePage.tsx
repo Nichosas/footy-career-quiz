@@ -18,6 +18,7 @@ interface GamePageProps {
   streak?: number;
   timeLeft?: number;
   survivalScore?: number;
+  energy?: number;
   onRevealNext: () => void;
   onSubmitAnswer: (answer: string) => { correct: boolean; pointsEarned: number; creditsEarned: number; curiosity?: string; streak?: number };
   onUseHint: (cost: number) => void;
@@ -37,6 +38,7 @@ export const GamePage = ({
   streak = 0,
   timeLeft = 20,
   survivalScore = 0,
+  energy = 25,
   onRevealNext, 
   onSubmitAnswer, 
   onUseHint, 
@@ -183,6 +185,9 @@ export const GamePage = ({
             <div className="flex items-center gap-1 text-football-gold">
               <Coins size={16} />
               {credits}
+            </div>
+            <div className={`flex items-center gap-1 ${energy > 5 ? 'text-pitch-green' : energy > 0 ? 'text-football-gold' : 'text-destructive'}`}>
+              ⚡ {energy}
             </div>
           </div>
         </div>

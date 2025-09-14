@@ -16,6 +16,21 @@ export interface Team {
   logo?: string;
 }
 
+export interface ModeProgress {
+  level: number;
+  score: number;
+  totalScore: number;
+  gamesPlayed: number;
+  bestStreak: number;
+}
+
+export interface EnergyState {
+  current: number;
+  max: number;
+  lastRechargeTime: number;
+  rechargeRate: number; // minutes per energy unit
+}
+
 export interface GameState {
   currentLevel: number;
   currentPlayer: Player | null;
@@ -24,13 +39,23 @@ export interface GameState {
   score: number;
   hintsUsed: number;
   isGameActive: boolean;
-  gamePhase: 'menu' | 'playing' | 'result' | 'leaderboard' | 'shop' | 'rules' | 'mode-selection';
+  gamePhase: 'menu' | 'playing' | 'result' | 'leaderboard' | 'shop' | 'rules' | 'mode-selection' | 'energy-shop';
   gameMode: 'classic' | 'retro' | 'survival';
   lives: number;
   streak: number;
   timeLeft: number;
   survivalScore: number;
   timeExpired?: boolean;
+  
+  // Mode-specific progress
+  modeProgress: {
+    classic: ModeProgress;
+    retro: ModeProgress;
+    survival: ModeProgress;
+  };
+  
+  // Energy system
+  energy: EnergyState;
 }
 
 export interface GameResult {

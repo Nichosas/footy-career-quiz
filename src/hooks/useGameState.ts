@@ -1,6 +1,21 @@
 import { useState, useEffect, useCallback } from 'react';
-import { GameState, Player, GameResult } from '../types/game';
+import { GameState, Player, GameResult, ModeProgress, EnergyState } from '../types/game';
 import { getRandomPlayer, getRandomRetroPlayer } from '../data/players';
+
+const initialModeProgress: ModeProgress = {
+  level: 1,
+  score: 0,
+  totalScore: 0,
+  gamesPlayed: 0,
+  bestStreak: 0
+};
+
+const initialEnergyState: EnergyState = {
+  current: 25, // Start with full energy
+  max: 25,
+  lastRechargeTime: Date.now(),
+  rechargeRate: 10 // 10 minutes per energy unit
+};
 
 const initialGameState: GameState = {
   currentLevel: 1,
@@ -15,7 +30,13 @@ const initialGameState: GameState = {
   lives: 1,
   streak: 0,
   timeLeft: 20,
-  survivalScore: 0
+  survivalScore: 0,
+  modeProgress: {
+    classic: { ...initialModeProgress },
+    retro: { ...initialModeProgress },
+    survival: { ...initialModeProgress }
+  },
+  energy: { ...initialEnergyState }
 };
 
 export const useGameState = () => {
@@ -29,20 +50,84 @@ export const useGameState = () => {
     localStorage.setItem('footballGameState', JSON.stringify(gameState));
   }, [gameState]);
 
+  // Energy management
+  const updateEnergy = useCallback(() => {
+    const now = Date.now();
+    const timeDiff = now - gameState.energy.lastRechargeTime;
+    const energyToAdd = Math.floor(timeDiff / (gameState.energy.rechargeRate * 60 * 1000));
+    
+    if (energyToAdd > 0) {
+      setGameState(prev => ({
+        ...prev,
+        energy: {
+          ...prev.energy,
+          current: Math.min(prev.energy.max, prev.energy.current + energyToAdd),
+          lastRechargeTime: now
+        }
+      }));
+    }
+  }, [gameState.energy]);
+
+  const consumeEnergy = () => {
+    setGameState(prev => ({
+      ...prev,
+      energy: {
+        ...prev.energy,
+        current: Math.max(0, prev.energy.current - 1)
+      }
+    }));
+  };
+
+  const buyEnergy = (amount: number) => {
+    const cost = amount * 20; // 20 credits per energy
+    if (gameState.credits >= cost) {
+      setGameState(prev => ({
+        ...prev,
+        credits: prev.credits - cost,
+        energy: {
+          ...prev.energy,
+          current: Math.min(prev.energy.max, prev.energy.current + amount)
+        }
+      }));
+    }
+  };
+
+  const getTimeToNextEnergy = () => {
+    if (gameState.energy.current >= gameState.energy.max) return 0;
+    
+    const now = Date.now();
+    const timeSinceLastRecharge = now - gameState.energy.lastRechargeTime;
+    const timeToNext = (gameState.energy.rechargeRate * 60 * 1000) - (timeSinceLastRecharge % (gameState.energy.rechargeRate * 60 * 1000));
+    return Math.ceil(timeToNext / 1000 / 60); // minutes
+  };
+
   const startNewGame = (mode?: 'classic' | 'retro' | 'survival') => {
+    // Check energy before starting
+    if (gameState.energy.current <= 0) {
+      return false; // Not enough energy
+    }
+
     const gameMode = mode || gameState.gameMode;
-    const difficulty = gameState.currentLevel <= 3 ? 'easy' : 
-                     gameState.currentLevel <= 7 ? 'medium' : 'hard';
+    const currentModeProgress = gameState.modeProgress[gameMode];
+    const difficulty = currentModeProgress.level <= 3 ? 'easy' : 
+                     currentModeProgress.level <= 7 ? 'medium' : 'hard';
     
     let newPlayer: Player;
     if (gameMode === 'retro') {
       newPlayer = getRandomRetroPlayer(difficulty);
+    } else if (gameMode === 'survival') {
+      // Mix of retro and current players for survival
+      newPlayer = Math.random() > 0.5 ? getRandomRetroPlayer(difficulty) : getRandomPlayer(difficulty);
     } else {
       newPlayer = getRandomPlayer(difficulty);
     }
     
+    // Consume energy
+    consumeEnergy();
+    
     setGameState(prev => ({
       ...prev,
+      currentLevel: currentModeProgress.level,
       currentPlayer: newPlayer,
       revealedTeams: gameMode === 'survival' ? newPlayer.career.length : 1,
       hintsUsed: 0,
@@ -53,6 +138,8 @@ export const useGameState = () => {
       timeLeft: gameMode === 'survival' ? 20 : prev.timeLeft,
       streak: gameMode === 'survival' ? 0 : prev.streak
     }));
+
+    return true; // Game started successfully
   };
 
   const revealNextTeam = () => {
@@ -111,16 +198,31 @@ export const useGameState = () => {
       const creditsEarned = Math.floor(pointsEarned / 2);
       const newStreak = gameState.gameMode === 'survival' ? gameState.streak + 1 : 0;
 
-      setGameState(prev => ({
-        ...prev,
-        score: prev.score + pointsEarned,
-        credits: prev.credits + creditsEarned,
-        currentLevel: prev.gameMode === 'survival' ? prev.currentLevel : prev.currentLevel + 1,
-        survivalScore: prev.gameMode === 'survival' ? prev.survivalScore + pointsEarned : prev.survivalScore,
-        streak: newStreak,
-        isGameActive: prev.gameMode === 'survival',
-        gamePhase: prev.gameMode === 'survival' ? 'playing' : 'result'
-      }));
+      setGameState(prev => {
+        const updatedModeProgress = {
+          ...prev.modeProgress,
+          [prev.gameMode]: {
+            ...prev.modeProgress[prev.gameMode],
+            level: prev.gameMode === 'survival' ? prev.modeProgress[prev.gameMode].level : prev.modeProgress[prev.gameMode].level + 1,
+            score: prev.modeProgress[prev.gameMode].score + pointsEarned,
+            totalScore: prev.modeProgress[prev.gameMode].totalScore + pointsEarned,
+            gamesPlayed: prev.modeProgress[prev.gameMode].gamesPlayed + 1,
+            bestStreak: Math.max(prev.modeProgress[prev.gameMode].bestStreak, newStreak)
+          }
+        };
+
+        return {
+          ...prev,
+          score: prev.score + pointsEarned,
+          credits: prev.credits + creditsEarned,
+          currentLevel: updatedModeProgress[prev.gameMode].level,
+          survivalScore: prev.gameMode === 'survival' ? prev.survivalScore + pointsEarned : prev.survivalScore,
+          streak: newStreak,
+          isGameActive: prev.gameMode === 'survival',
+          gamePhase: prev.gameMode === 'survival' ? 'playing' : 'result',
+          modeProgress: updatedModeProgress
+        };
+      });
 
       // Start next player immediately in survival mode
       if (gameState.gameMode === 'survival') {
@@ -249,6 +351,17 @@ export const useGameState = () => {
     }
   }, [gameState.gameMode, gameState.isGameActive, gameState.timeLeft, decrementTime]);
 
+  // Energy recharge timer
+  useEffect(() => {
+    const timer = setInterval(updateEnergy, 60000); // Check every minute
+    return () => clearInterval(timer);
+  }, [updateEnergy]);
+
+  // Update energy on component mount
+  useEffect(() => {
+    updateEnergy();
+  }, []);
+
   return {
     gameState,
     startNewGame,
@@ -260,6 +373,10 @@ export const useGameState = () => {
     setGamePhase,
     purchaseCredits,
     setGameMode,
-    buyExtraLife
+    buyExtraLife,
+    // Energy system
+    buyEnergy,
+    getTimeToNextEnergy,
+    updateEnergy
   };
 };
