@@ -30,6 +30,7 @@ export interface GameState {
   streak: number;
   timeLeft: number;
   survivalScore: number;
+  timeExpired?: boolean;
 }
 
 export interface GameResult {

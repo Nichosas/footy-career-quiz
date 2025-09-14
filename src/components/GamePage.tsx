@@ -118,8 +118,6 @@ export const GamePage = ({
   };
 
   const canRevealMore = revealedTeams < player.career.length;
-  const difficulty = level <= 3 ? 'Facile' : level <= 7 ? 'Medio' : 'Difficile';
-  const difficultyColor = level <= 3 ? 'bg-pitch-green' : level <= 7 ? 'bg-football-gold' : 'bg-destructive';
   
   const getModeDisplay = () => {
     switch (gameMode) {
@@ -150,8 +148,8 @@ export const GamePage = ({
             <h1 className="text-2xl font-bold text-pitch-green">
               {gameMode === 'survival' ? 'Sopravvivenza' : `Livello ${level}`}
             </h1>
-            <Badge className={`${difficultyColor} text-white`}>
-              {getModeDisplay()} - {difficulty}
+            <Badge className="bg-pitch-green text-white">
+              {getModeDisplay()}
             </Badge>
           </div>
           <div className="flex gap-4 text-sm">

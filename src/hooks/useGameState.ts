@@ -44,7 +44,7 @@ export const useGameState = () => {
     setGameState(prev => ({
       ...prev,
       currentPlayer: newPlayer,
-      revealedTeams: 1,
+      revealedTeams: gameMode === 'survival' ? newPlayer.career.length : 1,
       hintsUsed: 0,
       isGameActive: true,
       gamePhase: 'playing',
@@ -72,7 +72,19 @@ export const useGameState = () => {
   };
 
   const submitAnswer = (answer: string): GameResult => {
-    const isCorrect = gameState.currentPlayer?.name.toLowerCase() === answer.toLowerCase().trim() || false;
+    let isCorrect = false;
+    
+    if (gameState.gameMode === 'retro') {
+      // For retro mode, check if answer contains the full surname
+      const playerName = gameState.currentPlayer?.name.toLowerCase() || '';
+      const answerLower = answer.toLowerCase().trim();
+      const nameParts = playerName.split(' ');
+      const surname = nameParts[nameParts.length - 1];
+      isCorrect = answerLower.includes(surname) && surname.length > 1;
+    } else {
+      // For classic and survival, exact match required
+      isCorrect = gameState.currentPlayer?.name.toLowerCase() === answer.toLowerCase().trim();
+    }
     
     if (isCorrect) {
       let pointsEarned = 100;
@@ -120,7 +132,7 @@ export const useGameState = () => {
           setGameState(prev => ({
             ...prev,
             currentPlayer: newPlayer,
-            revealedTeams: 1,
+            revealedTeams: newPlayer.career.length,
             hintsUsed: 0,
             timeLeft: 20
           }));
@@ -231,7 +243,8 @@ export const useGameState = () => {
         ...prev,
         lives: 0,
         isGameActive: false,
-        gamePhase: 'result'
+        gamePhase: 'result',
+        timeExpired: true
       }));
     }
   }, [gameState.gameMode, gameState.isGameActive, gameState.timeLeft, decrementTime]);

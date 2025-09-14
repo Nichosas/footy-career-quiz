@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useGameState } from '../hooks/useGameState';
 import { HomePage } from '../components/HomePage';
 import { GamePage } from '../components/GamePage';
@@ -6,8 +7,11 @@ import { LeaderboardPage } from '../components/LeaderboardPage';
 import { CreditShopPage } from '../components/CreditShopPage';
 import { RulesPage } from '../components/RulesPage';
 import { ModeSelectionPage } from '../components/ModeSelectionPage';
+import { GameResult } from '../types/game';
 
 const Index = () => {
+  const [lastResult, setLastResult] = useState<GameResult | null>(null);
+  
   const {
     gameState,
     startNewGame,
@@ -21,6 +25,17 @@ const Index = () => {
     setGameMode,
     buyExtraLife
   } = useGameState();
+
+  const handleSubmitAnswer = (answer: string) => {
+    const result = submitAnswer(answer);
+    setLastResult(result);
+    return result;
+  };
+
+  const handleNextLevel = () => {
+    setLastResult(null);
+    startNewGame(gameState.gameMode);
+  };
 
   const handlePurchaseCredits = (amount: number) => {
     purchaseCredits(amount);
@@ -43,7 +58,7 @@ const Index = () => {
             timeLeft={gameState.timeLeft}
             survivalScore={gameState.survivalScore}
             onRevealNext={revealNextTeam}
-            onSubmitAnswer={submitAnswer}
+            onSubmitAnswer={handleSubmitAnswer}
             onUseHint={useHint}
             onSkipLevel={skipLevel}
             onBackToMenu={() => setGamePhase('menu')}
@@ -55,15 +70,14 @@ const Index = () => {
         if (!gameState.currentPlayer) return null;
         return (
           <ResultPage
-            isCorrect={true} // This would be determined by the game logic
-            playerName={gameState.currentPlayer.name}
-            pointsEarned={50} // This would come from the game result
-            creditsEarned={25} // This would come from the game result
-            currentLevel={gameState.currentLevel}
-            totalScore={gameState.score}
-            totalCredits={gameState.credits}
-            onNextLevel={startNewGame}
+            result={lastResult}
+            currentPlayer={gameState.currentPlayer}
+            level={gameState.currentLevel}
+            score={gameState.score}
+            gameState={gameState}
+            onNextLevel={handleNextLevel}
             onBackToMenu={() => setGamePhase('menu')}
+            onRestart={resetGame}
           />
         );
 
