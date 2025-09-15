@@ -51,7 +51,16 @@ const initialGameState: GameState = {
 export const useGameState = () => {
   const [gameState, setGameState] = useState<GameState>(() => {
     const saved = localStorage.getItem('footballGameState');
-    return saved ? JSON.parse(saved) : initialGameState;
+    if (saved) {
+      const parsedState = JSON.parse(saved);
+      // Ensure dailySpin exists for backward compatibility
+      return {
+        ...parsedState,
+        dailySpin: parsedState.dailySpin || { ...initialDailySpinState },
+        attemptsLeft: parsedState.attemptsLeft ?? 5 // Also ensure attemptsLeft exists
+      };
+    }
+    return initialGameState;
   });
 
   // Save game state to localStorage
@@ -368,6 +377,15 @@ export const useGameState = () => {
 
   // Daily spin logic
   const updateDailySpin = useCallback(() => {
+    // Safety check to ensure dailySpin exists
+    if (!gameState.dailySpin) {
+      setGameState(prev => ({
+        ...prev,
+        dailySpin: { ...initialDailySpinState }
+      }));
+      return;
+    }
+
     const today = new Date().toDateString();
     const lastSpinDate = gameState.dailySpin.lastSpinDate;
     
@@ -392,7 +410,8 @@ export const useGameState = () => {
   }, [gameState.dailySpin]);
 
   const performDailySpin = (): SpinReward => {
-    if (gameState.dailySpin.hasSpunToday || gameState.dailySpin.spinsAvailable <= 0) {
+    // Safety check to ensure dailySpin exists
+    if (!gameState.dailySpin || gameState.dailySpin.hasSpunToday || gameState.dailySpin.spinsAvailable <= 0) {
       return { type: 'credits', amount: 0, description: 'Nessun spin disponibile' };
     }
 

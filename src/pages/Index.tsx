@@ -165,7 +165,7 @@ const Index = () => {
              score={gameState.modeProgress[gameState.gameMode].totalScore}
              energy={gameState.energy.current}
              gameMode={gameState.gameMode}
-             spinsAvailable={gameState.dailySpin.spinsAvailable}
+             spinsAvailable={gameState.dailySpin?.spinsAvailable || 0}
              onStartGame={handleStartGame}
              onShowModeSelection={() => setGamePhase('mode-selection')}
              onShowLeaderboard={() => setGamePhase('leaderboard')}
