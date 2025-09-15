@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { GameState, Player, GameResult, ModeProgress, EnergyState } from '../types/game';
+import { GameState, Player, GameResult, ModeProgress, EnergyState, DailySpinState, SpinReward } from '../types/game';
 import { getRandomPlayer, getRandomRetroPlayer } from '../data/players';
 
 const initialModeProgress: ModeProgress = {
@@ -17,6 +17,13 @@ const initialEnergyState: EnergyState = {
   rechargeRate: 10 // 10 minutes per energy unit
 };
 
+const initialDailySpinState: DailySpinState = {
+  lastSpinDate: '',
+  consecutiveDays: 0,
+  spinsAvailable: 0,
+  hasSpunToday: false
+};
+
 const initialGameState: GameState = {
   currentLevel: 1,
   currentPlayer: null,
@@ -31,12 +38,14 @@ const initialGameState: GameState = {
   streak: 0,
   timeLeft: 20,
   survivalScore: 0,
+  attemptsLeft: 5,
   modeProgress: {
     classic: { ...initialModeProgress },
     retro: { ...initialModeProgress },
     survival: { ...initialModeProgress }
   },
-  energy: { ...initialEnergyState }
+  energy: { ...initialEnergyState },
+  dailySpin: { ...initialDailySpinState }
 };
 
 export const useGameState = () => {
@@ -102,8 +111,8 @@ export const useGameState = () => {
   };
 
   const startNewGame = (mode?: 'classic' | 'retro' | 'survival') => {
-    // Check energy before starting
-    if (gameState.energy.current <= 0) {
+    // Check energy only for survival mode (not for classic/retro)
+    if (gameState.energy.current <= 0 && (mode === 'survival' || gameState.gameMode === 'survival')) {
       return false; // Not enough energy
     }
 
@@ -118,12 +127,11 @@ export const useGameState = () => {
     } else if (gameMode === 'survival') {
       // Mix of retro and current players for survival
       newPlayer = Math.random() > 0.5 ? getRandomRetroPlayer(difficulty) : getRandomPlayer(difficulty);
+      // Consume energy only for survival mode
+      consumeEnergy();
     } else {
       newPlayer = getRandomPlayer(difficulty);
     }
-    
-    // Consume energy
-    consumeEnergy();
     
     setGameState(prev => ({
       ...prev,
@@ -136,7 +144,8 @@ export const useGameState = () => {
       gameMode,
       lives: gameMode === 'survival' ? 1 : prev.lives,
       timeLeft: gameMode === 'survival' ? 20 : prev.timeLeft,
-      streak: gameMode === 'survival' ? 0 : prev.streak
+      streak: gameMode === 'survival' ? 0 : prev.streak,
+      attemptsLeft: gameMode === 'survival' ? 1 : 5 // 1 attempt for survival, 5 for others
     }));
 
     return true; // Game started successfully
@@ -357,9 +366,79 @@ export const useGameState = () => {
     return () => clearInterval(timer);
   }, [updateEnergy]);
 
+  // Daily spin logic
+  const updateDailySpin = useCallback(() => {
+    const today = new Date().toDateString();
+    const lastSpinDate = gameState.dailySpin.lastSpinDate;
+    
+    if (lastSpinDate !== today) {
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const isConsecutive = lastSpinDate === yesterday.toDateString();
+      
+      const newConsecutiveDays = isConsecutive ? gameState.dailySpin.consecutiveDays + 1 : 1;
+      const spinsAvailable = newConsecutiveDays >= 7 ? 3 : newConsecutiveDays >= 4 ? 2 : 1;
+      
+      setGameState(prev => ({
+        ...prev,
+        dailySpin: {
+          lastSpinDate: today,
+          consecutiveDays: newConsecutiveDays,
+          spinsAvailable,
+          hasSpunToday: false
+        }
+      }));
+    }
+  }, [gameState.dailySpin]);
+
+  const performDailySpin = (): SpinReward => {
+    if (gameState.dailySpin.hasSpunToday || gameState.dailySpin.spinsAvailable <= 0) {
+      return { type: 'credits', amount: 0, description: 'Nessun spin disponibile' };
+    }
+
+    const rewards: SpinReward[] = [
+      { type: 'credits', amount: 50, description: '50 Crediti' },
+      { type: 'credits', amount: 100, description: '100 Crediti' },
+      { type: 'energy', amount: 5, description: '5 Energia' },
+      { type: 'hint', amount: 1, description: 'Indizio Gratis' },
+      { type: 'skip', amount: 1, description: 'Salta Livello' },
+    ];
+
+    // Better rewards for consecutive days
+    if (gameState.dailySpin.consecutiveDays >= 7) {
+      rewards.push(
+        { type: 'credits', amount: 200, description: '200 Crediti JACKPOT!' },
+        { type: 'life', amount: 1, description: 'Vita Extra' }
+      );
+    } else if (gameState.dailySpin.consecutiveDays >= 4) {
+      rewards.push({ type: 'credits', amount: 150, description: '150 Crediti Bonus' });
+    }
+
+    const randomReward = rewards[Math.floor(Math.random() * rewards.length)];
+    
+    // Apply reward
+    setGameState(prev => ({
+      ...prev,
+      credits: prev.credits + (randomReward.type === 'credits' ? randomReward.amount : 0),
+      energy: {
+        ...prev.energy,
+        current: Math.min(prev.energy.max, prev.energy.current + (randomReward.type === 'energy' ? randomReward.amount : 0))
+      },
+      lives: prev.lives + (randomReward.type === 'life' ? randomReward.amount : 0),
+      dailySpin: {
+        ...prev.dailySpin,
+        spinsAvailable: prev.dailySpin.spinsAvailable - 1,
+        hasSpunToday: prev.dailySpin.spinsAvailable === 1
+      }
+    }));
+
+    return randomReward;
+  };
+
   // Update energy on component mount
   useEffect(() => {
     updateEnergy();
+    updateDailySpin();
   }, []);
 
   return {
@@ -377,6 +456,9 @@ export const useGameState = () => {
     // Energy system
     buyEnergy,
     getTimeToNextEnergy,
-    updateEnergy
+    updateEnergy,
+    // Daily spin system
+    performDailySpin,
+    updateDailySpin
   };
 };

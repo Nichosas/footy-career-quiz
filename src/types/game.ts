@@ -31,6 +31,19 @@ export interface EnergyState {
   rechargeRate: number; // minutes per energy unit
 }
 
+export interface DailySpinState {
+  lastSpinDate: string;
+  consecutiveDays: number;
+  spinsAvailable: number;
+  hasSpunToday: boolean;
+}
+
+export interface SpinReward {
+  type: 'credits' | 'energy' | 'hint' | 'skip' | 'life' | 'bonus';
+  amount: number;
+  description: string;
+}
+
 export interface GameState {
   currentLevel: number;
   currentPlayer: Player | null;
@@ -39,13 +52,14 @@ export interface GameState {
   score: number;
   hintsUsed: number;
   isGameActive: boolean;
-  gamePhase: 'menu' | 'playing' | 'result' | 'leaderboard' | 'shop' | 'rules' | 'mode-selection' | 'energy-shop';
+  gamePhase: 'menu' | 'playing' | 'result' | 'leaderboard' | 'shop' | 'rules' | 'mode-selection' | 'energy-shop' | 'daily-spin';
   gameMode: 'classic' | 'retro' | 'survival';
   lives: number;
   streak: number;
   timeLeft: number;
   survivalScore: number;
   timeExpired?: boolean;
+  attemptsLeft: number; // New: track attempts for each level
   
   // Mode-specific progress
   modeProgress: {
@@ -56,6 +70,9 @@ export interface GameState {
   
   // Energy system
   energy: EnergyState;
+  
+  // Daily spin system
+  dailySpin: DailySpinState;
 }
 
 export interface GameResult {

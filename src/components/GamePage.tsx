@@ -19,6 +19,7 @@ interface GamePageProps {
   timeLeft?: number;
   survivalScore?: number;
   energy?: number;
+  attemptsLeft?: number;
   onRevealNext: () => void;
   onSubmitAnswer: (answer: string) => { correct: boolean; pointsEarned: number; creditsEarned: number; curiosity?: string; streak?: number };
   onUseHint: (cost: number) => void;
@@ -39,6 +40,7 @@ export const GamePage = ({
   timeLeft = 20,
   survivalScore = 0,
   energy = 25,
+  attemptsLeft = 5,
   onRevealNext, 
   onSubmitAnswer, 
   onUseHint, 
@@ -212,10 +214,10 @@ export const GamePage = ({
             ))}
           </div>
           
-          {canRevealMore && (
+          {gameMode !== 'survival' && (
             <div className="mt-4 p-3 bg-accent/20 rounded-lg text-center">
               <p className="text-sm text-muted-foreground">
-                💡 Suggerimento: Se sbagli risposta, verrà rivelata automaticamente la prossima squadra!
+                💡 Hai {attemptsLeft} tentativi rimasti. Se finiscono, perdi una vita!
               </p>
             </div>
           )}

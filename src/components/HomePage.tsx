@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Trophy, Coins, Play, BookOpen } from 'lucide-react';
+import { Trophy, Coins, Play, BookOpen, Gift } from 'lucide-react';
 
 interface HomePageProps {
   credits: number;
@@ -8,12 +8,14 @@ interface HomePageProps {
   score: number;
   energy: number;
   gameMode: 'classic' | 'retro' | 'survival';
+  spinsAvailable: number;
   onStartGame: () => void;
   onShowModeSelection: () => void;
   onShowLeaderboard: () => void;
   onShowShop: () => void;
   onShowRules: () => void;
   onShowEnergyShop: () => void;
+  onShowDailySpin: () => void;
 }
 
 export const HomePage = ({ 
@@ -22,12 +24,14 @@ export const HomePage = ({
   score, 
   energy,
   gameMode,
+  spinsAvailable,
   onStartGame, 
   onShowModeSelection,
   onShowLeaderboard, 
   onShowShop,
   onShowRules,
-  onShowEnergyShop
+  onShowEnergyShop,
+  onShowDailySpin
 }: HomePageProps) => {
   
   const getModeDisplay = () => {
@@ -48,7 +52,22 @@ export const HomePage = ({
     }
   };
   return (
-    <div className="min-h-screen field-pattern flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen field-pattern flex flex-col items-center justify-center p-4 relative">
+      {/* Daily Spin Button - Fixed position */}
+      <Button
+        className="fixed top-4 right-4 z-10 w-16 h-16 rounded-full bg-gradient-to-br from-football-gold to-pitch-green hover:scale-110 transition-transform shadow-lg"
+        onClick={onShowDailySpin}
+      >
+        <div className="flex flex-col items-center">
+          <Gift size={20} className="text-white" />
+          {spinsAvailable > 0 && (
+            <div className="absolute -top-1 -right-1 w-5 h-5 bg-destructive rounded-full flex items-center justify-center text-xs text-white font-bold animate-pulse">
+              {spinsAvailable}
+            </div>
+          )}
+        </div>
+      </Button>
+      
       <div className="max-w-md w-full space-y-6 fade-in">
         {/* Game Title */}
         <div className="text-center space-y-4">
