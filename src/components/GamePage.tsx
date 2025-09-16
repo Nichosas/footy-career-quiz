@@ -165,7 +165,7 @@ export const GamePage = ({
                 </div>
                 <div className="flex items-center gap-1 text-football-gold">
                   <Zap size={16} />
-                  {streak}
+                  Streak: {streak}
                 </div>
                 <div className={`flex items-center gap-1 ${getTimerColor()}`}>
                   <Timer size={16} />

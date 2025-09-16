@@ -177,19 +177,18 @@ export const useGameState = () => {
   };
 
   const submitAnswer = (answer: string): GameResult => {
+    if (!gameState.currentPlayer) {
+      return { correct: false, pointsEarned: 0, creditsEarned: 0, timeBonus: 0 };
+    }
+    
     let isCorrect = false;
     
-    if (gameState.gameMode === 'retro') {
-      // For retro mode, check if answer contains the full surname
-      const playerName = gameState.currentPlayer?.name.toLowerCase() || '';
-      const answerLower = answer.toLowerCase().trim();
-      const nameParts = playerName.split(' ');
-      const surname = nameParts[nameParts.length - 1];
-      isCorrect = answerLower.includes(surname) && surname.length > 1;
-    } else {
-      // For classic and survival, exact match required
-      isCorrect = gameState.currentPlayer?.name.toLowerCase() === answer.toLowerCase().trim();
-    }
+    // For all modes, check if answer contains the full surname
+    const playerName = gameState.currentPlayer?.name.toLowerCase() || '';
+    const answerLower = answer.toLowerCase().trim();
+    const nameParts = playerName.split(' ');
+    const surname = nameParts[nameParts.length - 1];
+    isCorrect = answerLower.includes(surname) && surname.length > 1;
     
     if (isCorrect) {
       let pointsEarned = 100;
@@ -278,11 +277,29 @@ export const useGameState = () => {
           gamePhase: 'result'
         }));
       } else {
-        // Auto-reveal next team in classic/retro mode
-        if (gameState.revealedTeams < (gameState.currentPlayer?.career.length || 0)) {
+        // Classic/Retro mode: decrement attempts and check if player loses life
+        const newAttemptsLeft = gameState.attemptsLeft - 1;
+        
+        if (newAttemptsLeft <= 0) {
+          // No attempts left, lose a life and end level
+          const newLives = gameState.lives - 1;
           setGameState(prev => ({
             ...prev,
-            revealedTeams: prev.revealedTeams + 1
+            lives: newLives,
+            attemptsLeft: 0,
+            isGameActive: false,
+            gamePhase: newLives <= 0 ? 'result' : 'result'
+          }));
+        } else {
+          // Still have attempts, auto-reveal next team if available
+          const nextRevealedTeams = gameState.revealedTeams < (gameState.currentPlayer?.career.length || 0) 
+            ? gameState.revealedTeams + 1 
+            : gameState.revealedTeams;
+          
+          setGameState(prev => ({
+            ...prev,
+            attemptsLeft: newAttemptsLeft,
+            revealedTeams: nextRevealedTeams
           }));
         }
       }
