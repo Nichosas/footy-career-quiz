@@ -14,16 +14,281 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      daily_spins: {
+        Row: {
+          consecutive_days: number
+          created_at: string
+          has_spun_today: boolean
+          id: string
+          last_spin_date: string
+          spins_available: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          consecutive_days?: number
+          created_at?: string
+          has_spun_today?: boolean
+          id?: string
+          last_spin_date?: string
+          spins_available?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          consecutive_days?: number
+          created_at?: string
+          has_spun_today?: boolean
+          id?: string
+          last_spin_date?: string
+          spins_available?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      energy_system: {
+        Row: {
+          created_at: string
+          current_energy: number
+          id: string
+          last_recharge_time: string
+          max_energy: number
+          recharge_rate: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_energy?: number
+          id?: string
+          last_recharge_time?: string
+          max_energy?: number
+          recharge_rate?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_energy?: number
+          id?: string
+          last_recharge_time?: string
+          max_energy?: number
+          recharge_rate?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      game_progress: {
+        Row: {
+          best_streak: number
+          created_at: string
+          current_streak: number
+          game_mode: Database["public"]["Enums"]["game_mode"]
+          games_played: number
+          id: string
+          level: number
+          score: number
+          total_score: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          best_streak?: number
+          created_at?: string
+          current_streak?: number
+          game_mode: Database["public"]["Enums"]["game_mode"]
+          games_played?: number
+          id?: string
+          level?: number
+          score?: number
+          total_score?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          best_streak?: number
+          created_at?: string
+          current_streak?: number
+          game_mode?: Database["public"]["Enums"]["game_mode"]
+          games_played?: number
+          id?: string
+          level?: number
+          score?: number
+          total_score?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      leaderboard: {
+        Row: {
+          best_level: number
+          best_score: number
+          best_streak: number
+          game_mode: Database["public"]["Enums"]["game_mode"]
+          id: string
+          last_updated: string
+          total_games: number
+          user_id: string
+          username: string
+        }
+        Insert: {
+          best_level?: number
+          best_score?: number
+          best_streak?: number
+          game_mode: Database["public"]["Enums"]["game_mode"]
+          id?: string
+          last_updated?: string
+          total_games?: number
+          user_id: string
+          username: string
+        }
+        Update: {
+          best_level?: number
+          best_score?: number
+          best_streak?: number
+          game_mode?: Database["public"]["Enums"]["game_mode"]
+          id?: string
+          last_updated?: string
+          total_games?: number
+          user_id?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string
+          username: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+          username: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      purchases: {
+        Row: {
+          cost: number
+          created_at: string
+          id: string
+          item_name: string
+          item_type: string
+          quantity: number
+          user_id: string
+        }
+        Insert: {
+          cost: number
+          created_at?: string
+          id?: string
+          item_name: string
+          item_type: string
+          quantity?: number
+          user_id: string
+        }
+        Update: {
+          cost?: number
+          created_at?: string
+          id?: string
+          item_name?: string
+          item_type?: string
+          quantity?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      spin_rewards: {
+        Row: {
+          amount: number
+          created_at: string
+          description: string
+          id: string
+          reward_type: Database["public"]["Enums"]["reward_type"]
+          spin_date: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          description: string
+          id?: string
+          reward_type: Database["public"]["Enums"]["reward_type"]
+          spin_date?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          description?: string
+          id?: string
+          reward_type?: Database["public"]["Enums"]["reward_type"]
+          spin_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_credits: {
+        Row: {
+          created_at: string
+          credits: number
+          id: string
+          total_earned: number
+          total_spent: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          credits?: number
+          id?: string
+          total_earned?: number
+          total_spent?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          credits?: number
+          id?: string
+          total_earned?: number
+          total_spent?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      recharge_energy: {
+        Args: { user_uuid: string }
+        Returns: number
+      }
+      use_energy: {
+        Args: { amount?: number; user_uuid: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      game_mode: "classic" | "retro" | "survival"
+      reward_type: "credits" | "energy" | "hint" | "skip" | "life" | "bonus"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +415,9 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      game_mode: ["classic", "retro", "survival"],
+      reward_type: ["credits", "energy", "hint", "skip", "life", "bonus"],
+    },
   },
 } as const

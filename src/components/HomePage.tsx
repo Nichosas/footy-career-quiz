@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Trophy, Coins, Play, BookOpen, Gift } from 'lucide-react';
+import UserProfile from './UserProfile';
 
 interface HomePageProps {
   credits: number;
@@ -69,6 +70,8 @@ export const HomePage = ({
       </Button>
       
       <div className="max-w-md w-full space-y-6 fade-in">
+        <UserProfile credits={credits} energy={{ current: energy, max: 25 }} />
+        
         {/* Game Title */}
         <div className="text-center space-y-4">
           <h1 className="text-4xl font-bold bg-gradient-to-r from-pitch-green to-football-gold bg-clip-text text-transparent">

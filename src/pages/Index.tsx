@@ -1,184 +1,152 @@
-import { useState } from 'react';
+import React from 'react';
 import { useGameState } from '../hooks/useGameState';
+import { useAuth } from '../hooks/useAuth';
+import AuthPage from '../components/AuthPage';
 import { HomePage } from '../components/HomePage';
-import { GamePage } from '../components/GamePage';
-import { ResultPage } from '../components/ResultPage';
-import { LeaderboardPage } from '../components/LeaderboardPage';
-import { CreditShopPage } from '../components/CreditShopPage';
-import { EnergyShopPage } from '../components/EnergyShopPage';
-import { DailySpinPage } from '../components/DailySpinPage';
-import { RulesPage } from '../components/RulesPage';
-import { ModeSelectionPage } from '../components/ModeSelectionPage';
-import { GameResult } from '../types/game';
-import { toast } from '@/hooks/use-toast';
+import GamePage from '../components/GamePage';
+import ResultPage from '../components/ResultPage';
+import LeaderboardDataPage from '../components/LeaderboardDataPage';
+import CreditShopPage from '../components/CreditShopPage';
+import EnergyShopPage from '../components/EnergyShopPage';
+import RulesPage from '../components/RulesPage';
+import ModeSelectionPage from '../components/ModeSelectionPage';
+import DailySpinPage from '../components/DailySpinPage';
 
 const Index = () => {
-  const [lastResult, setLastResult] = useState<GameResult | null>(null);
-  
-  const {
-    gameState,
-    startNewGame,
-    revealNextTeam,
-    useHint,
-    submitAnswer,
-    skipLevel,
-    resetGame,
-    setGamePhase,
-    purchaseCredits,
-    setGameMode,
-    buyExtraLife,
-    buyEnergy,
-    getTimeToNextEnergy,
-    updateEnergy,
-    performDailySpin
-  } = useGameState();
+  const gameState = useGameState();
+  const { user, loading } = useAuth();
 
-  const handleSubmitAnswer = (answer: string) => {
-    const result = submitAnswer(answer);
-    setLastResult(result);
-    return result;
-  };
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-green-900 flex items-center justify-center">
+        <div className="text-white text-xl">Caricamento...</div>
+      </div>
+    );
+  }
 
-  const handleStartGame = () => {
-    const success = startNewGame(gameState.gameMode);
-    if (!success) {
-      toast({
-        title: "Energia insufficiente",
-        description: "Hai bisogno di almeno 1 unità di energia per la modalità sopravvivenza",
-        variant: "destructive"
-      });
-      setGamePhase('energy-shop');
-    }
-    return success;
-  };
-
-  const handleNextLevel = () => {
-    setLastResult(null);
-    handleStartGame();
-  };
-
-  const handlePurchaseCredits = (amount: number) => {
-    purchaseCredits(amount);
-  };
+  if (!user) {
+    return <AuthPage onAuthSuccess={() => {}} />;
+  }
 
   const renderCurrentPage = () => {
-    switch (gameState.gamePhase) {
-      case 'playing':
-        if (!gameState.currentPlayer) return null;
+    switch (gameState.gameState.gamePhase) {
+      case 'menu':
         return (
-           <GamePage
-             player={gameState.currentPlayer}
-             revealedTeams={gameState.revealedTeams}
-             credits={gameState.credits}
-             level={gameState.currentLevel}
-             score={gameState.score}
-             gameMode={gameState.gameMode}
-             lives={gameState.lives}
-             streak={gameState.streak}
-             timeLeft={gameState.timeLeft}
-             survivalScore={gameState.survivalScore}
-             energy={gameState.energy.current}
-             attemptsLeft={gameState.attemptsLeft}
-             onRevealNext={revealNextTeam}
-             onSubmitAnswer={handleSubmitAnswer}
-             onUseHint={useHint}
-             onSkipLevel={skipLevel}
-             onBackToMenu={() => setGamePhase('menu')}
-             onBuyExtraLife={buyExtraLife}
-           />
-        );
-
-      case 'result':
-        if (!gameState.currentPlayer) return null;
-        return (
-          <ResultPage
-            result={lastResult}
-            currentPlayer={gameState.currentPlayer}
-            level={gameState.currentLevel}
-            score={gameState.score}
-            gameState={gameState}
-            onNextLevel={handleNextLevel}
-            onBackToMenu={() => setGamePhase('menu')}
-            onRestart={resetGame}
+          <HomePage
+            credits={gameState.gameState.credits}
+            currentLevel={gameState.gameState.currentLevel}
+            score={gameState.gameState.score}
+            energy={gameState.gameState.energy.current}
+            gameMode={gameState.gameState.gameMode}
+            spinsAvailable={gameState.gameState.dailySpin.spinsAvailable}
+            onStartGame={() => gameState.startNewGame()}
+            onShowModeSelection={() => gameState.setGamePhase('mode-selection')}
+            onShowLeaderboard={() => gameState.setGamePhase('leaderboard')}
+            onShowShop={() => gameState.setGamePhase('shop')}
+            onShowRules={() => gameState.setGamePhase('rules')}
+            onShowEnergyShop={() => gameState.setGamePhase('energy-shop')}
+            onShowDailySpin={() => gameState.setGamePhase('daily-spin')}
           />
         );
-
-      case 'leaderboard':
-        return (
-          <LeaderboardPage
-            onBackToMenu={() => setGamePhase('menu')}
-          />
-        );
-
-      case 'shop':
-        return (
-          <CreditShopPage
-            credits={gameState.credits}
-            onBackToMenu={() => setGamePhase('menu')}
-            onPurchaseCredits={handlePurchaseCredits}
-          />
-        );
-
-      case 'rules':
-        return (
-          <RulesPage
-            onBackToMenu={() => setGamePhase('menu')}
-          />
-        );
-
       case 'mode-selection':
         return (
           <ModeSelectionPage
+            currentMode={gameState.gameState.gameMode}
             onSelectMode={(mode) => {
-              setGameMode(mode);
-              setGamePhase('menu');
+              gameState.setGameMode(mode);
+              gameState.setGamePhase('menu');
             }}
-            onBackToMenu={() => setGamePhase('menu')}
+            onBackToMenu={() => gameState.setGamePhase('menu')}
           />
         );
-
-       case 'energy-shop':
-         return (
-           <EnergyShopPage
-             energy={gameState.energy}
-             credits={gameState.credits}
-             timeToNextEnergy={getTimeToNextEnergy()}
-             onBuyEnergy={buyEnergy}
-             onBackToMenu={() => setGamePhase('menu')}
-           />
-         );
-
-       case 'daily-spin':
-         return (
-           <DailySpinPage
-             dailySpin={gameState.dailySpin}
-             onSpin={performDailySpin}
-             onBack={() => setGamePhase('menu')}
-           />
-         );
-
-       default:
-         return (
-           <HomePage
-             credits={gameState.credits}
-             currentLevel={gameState.modeProgress[gameState.gameMode].level}
-             score={gameState.modeProgress[gameState.gameMode].totalScore}
-             energy={gameState.energy.current}
-             gameMode={gameState.gameMode}
-             spinsAvailable={gameState.dailySpin?.spinsAvailable || 0}
-             onStartGame={handleStartGame}
-             onShowModeSelection={() => setGamePhase('mode-selection')}
-             onShowLeaderboard={() => setGamePhase('leaderboard')}
-             onShowShop={() => setGamePhase('shop')}
-             onShowRules={() => setGamePhase('rules')}
-             onShowEnergyShop={() => setGamePhase('energy-shop')}
-             onShowDailySpin={() => setGamePhase('daily-spin')}
-           />
-         );
+      case 'playing':
+        return (
+          <GamePage
+            gameState={gameState.gameState}
+            onSubmitAnswer={async (answer) => {
+              const result = await gameState.submitAnswer(answer);
+              return result;
+            }}
+            onUseHint={gameState.useHint}
+            onRevealTeam={gameState.revealNextTeam}
+            onSkip={gameState.skipLevel}
+            onBackToMenu={() => gameState.setGamePhase('menu')}
+          />
+        );
+      case 'result':
+        return (
+          <ResultPage
+            result={{
+              correct: gameState.gameState.streak > 0,
+              pointsEarned: gameState.gameState.score,
+              creditsEarned: Math.floor(gameState.gameState.score * 0.1),
+              timeBonus: 0,
+              curiosity: gameState.gameState.currentPlayer?.curiosity,
+              streak: gameState.gameState.streak
+            }}
+            playerName={gameState.gameState.currentPlayer?.name || ''}
+            onNextLevel={() => gameState.startNewGame()}
+            onBackToMenu={() => gameState.setGamePhase('menu')}
+            gameMode={gameState.gameState.gameMode}
+            lives={gameState.gameState.lives}
+            canContinue={gameState.gameState.lives > 0}
+            timeExpired={gameState.gameState.timeExpired}
+          />
+        );
+      case 'leaderboard':
+        return <LeaderboardDataPage onBackToMenu={() => gameState.setGamePhase('menu')} />;
+      case 'shop':
+        return (
+          <CreditShopPage
+            credits={gameState.gameState.credits}
+            onPurchase={(amount) => gameState.buyCredits(amount, amount * 0.5)}
+            onBackToMenu={() => gameState.setGamePhase('menu')}
+          />
+        );
+      case 'energy-shop':
+        return (
+          <EnergyShopPage
+            credits={gameState.gameState.credits}
+            energy={gameState.gameState.energy}
+            onPurchase={(amount) => gameState.buyEnergy(amount, amount * 20)}
+            onBackToMenu={() => gameState.setGamePhase('menu')}
+          />
+        );
+      case 'rules':
+        return <RulesPage onBackToMenu={() => gameState.setGamePhase('menu')} />;
+      case 'daily-spin':
+        return (
+          <DailySpinPage
+            dailySpin={gameState.gameState.dailySpin}
+            onSpin={async () => {
+              const result = await gameState.performDailySpin();
+              return result || { type: 'credits', amount: 0, description: 'Nessun premio' };
+            }}
+            onBackToMenu={() => gameState.setGamePhase('menu')}
+          />
+        );
+      default:
+        return (
+          <HomePage
+            credits={gameState.gameState.credits}
+            currentLevel={gameState.gameState.currentLevel}
+            score={gameState.gameState.score}
+            energy={gameState.gameState.energy.current}
+            gameMode={gameState.gameState.gameMode}
+            spinsAvailable={gameState.gameState.dailySpin.spinsAvailable}
+            onStartGame={() => gameState.startNewGame()}
+            onShowModeSelection={() => gameState.setGamePhase('mode-selection')}
+            onShowLeaderboard={() => gameState.setGamePhase('leaderboard')}
+            onShowShop={() => gameState.setGamePhase('shop')}
+            onShowRules={() => gameState.setGamePhase('rules')}
+            onShowEnergyShop={() => gameState.setGamePhase('energy-shop')}
+            onShowDailySpin={() => gameState.setGamePhase('daily-spin')}
+          />
+        );
     }
   };
 
-  return renderCurrentPage();
+  return <div>{renderCurrentPage()}</div>;
 };
 
 export default Index;
