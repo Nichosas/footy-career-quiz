@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      ad_rewards: {
+        Row: {
+          ad_type: string
+          created_at: string
+          date_earned: string
+          id: string
+          reward_amount: number
+          reward_type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ad_type: string
+          created_at?: string
+          date_earned?: string
+          id?: string
+          reward_amount?: number
+          reward_type: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ad_type?: string
+          created_at?: string
+          date_earned?: string
+          id?: string
+          reward_amount?: number
+          reward_type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       daily_spins: {
         Row: {
           consecutive_days: number
@@ -89,6 +122,7 @@ export type Database = {
           games_played: number
           id: string
           level: number
+          level_ads_shown: number | null
           score: number
           total_score: number
           updated_at: string
@@ -102,6 +136,7 @@ export type Database = {
           games_played?: number
           id?: string
           level?: number
+          level_ads_shown?: number | null
           score?: number
           total_score?: number
           updated_at?: string
@@ -115,6 +150,7 @@ export type Database = {
           games_played?: number
           id?: string
           level?: number
+          level_ads_shown?: number | null
           score?: number
           total_score?: number
           updated_at?: string
@@ -246,7 +282,9 @@ export type Database = {
         Row: {
           created_at: string
           credits: number
+          daily_ads_watched: number | null
           id: string
+          last_ad_date: string | null
           total_earned: number
           total_spent: number
           updated_at: string
@@ -255,7 +293,9 @@ export type Database = {
         Insert: {
           created_at?: string
           credits?: number
+          daily_ads_watched?: number | null
           id?: string
+          last_ad_date?: string | null
           total_earned?: number
           total_spent?: number
           updated_at?: string
@@ -264,7 +304,9 @@ export type Database = {
         Update: {
           created_at?: string
           credits?: number
+          daily_ads_watched?: number | null
           id?: string
+          last_ad_date?: string | null
           total_earned?: number
           total_spent?: number
           updated_at?: string

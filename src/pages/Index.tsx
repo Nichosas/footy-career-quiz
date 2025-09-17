@@ -81,6 +81,10 @@ const Index = () => {
             onUseHint={(cost) => gameState.useHint(cost)}
             onSkipLevel={() => gameState.skipLevel()}
             onBackToMenu={() => gameState.setGamePhase('menu')}
+            onWatchAd={(rewardType, amount) => {
+              if (rewardType === 'energy') gameState.buyEnergy(amount, 0);
+              // Spin rewards would be handled in daily spin page
+            }}
           />
         );
       case 'result':
@@ -121,6 +125,9 @@ const Index = () => {
             timeToNextEnergy={10}
             onBuyEnergy={(amount) => gameState.buyEnergy(amount, amount * 20)}
             onBackToMenu={() => gameState.setGamePhase('menu')}
+            onWatchAd={(rewardType, amount) => {
+              if (rewardType === 'energy') gameState.buyEnergy(amount, 0);
+            }}
           />
         );
       case 'rules':
@@ -129,8 +136,8 @@ const Index = () => {
         return (
           <DailySpinPage
             dailySpin={gameState.gameState.dailySpin}
-            onSpin={() => {
-              const result = gameState.performDailySpin();
+            onSpin={async () => {
+              const result = await gameState.performDailySpin();
               return result || { type: 'credits', amount: 0, description: 'Nessun premio' };
             }}
             onBackToMenu={() => gameState.setGamePhase('menu')}

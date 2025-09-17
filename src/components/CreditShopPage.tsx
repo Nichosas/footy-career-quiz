@@ -1,14 +1,13 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Coins, Zap, Gift, ShoppingCart, Home, Star } from 'lucide-react';
+import { ArrowLeft, Coins, CreditCard, Shield, Star, RefreshCw } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
-import type { ReactNode } from 'react';
 
 interface CreditShopPageProps {
   credits: number;
   onBackToMenu: () => void;
-  onPurchaseCredits?: (amount: number) => void;
+  onPurchaseCredits: (amount: number) => void;
 }
 
 interface ShopItem {
@@ -16,190 +15,237 @@ interface ShopItem {
   name: string;
   description: string;
   cost: number;
-  icon: ReactNode;
+  icon: string;
   type: 'credits' | 'power-up' | 'cosmetic';
   popular?: boolean;
+  costType: 'credits' | 'real_money';
+  realCost?: number;
 }
 
 export const CreditShopPage = ({ credits, onBackToMenu, onPurchaseCredits }: CreditShopPageProps) => {
+  
   const shopItems: ShopItem[] = [
     {
-      id: 'credits-small',
+      id: 'credits_small',
       name: '100 Crediti',
-      description: 'Pacchetto base di crediti per continuare a giocare',
-      cost: 2.99,
-      icon: <Coins className="text-football-gold" size={24} />,
-      type: 'credits'
-    },
-    {
-      id: 'credits-medium',
-      name: '500 Crediti',
-      description: 'Pacchetto conveniente per molti indizi e salti',
-      cost: 6.99,
-      icon: <Coins className="text-football-gold" size={24} />,
+      description: 'Pacchetto perfetto per iniziare',
+      cost: 100,
+      icon: '💰',
       type: 'credits',
-      popular: true
+      costType: 'real_money',
+      realCost: 0.99
     },
     {
-      id: 'credits-large',
-      name: '1000 Crediti',
-      description: 'Il pacchetto migliore per i giocatori più esperti',
-      cost: 10.99,
-      icon: <Coins className="text-football-gold" size={24} />,
-      type: 'credits'
+      id: 'credits_medium',
+      name: '500 Crediti',
+      description: 'Ottimo rapporto qualità-prezzo',
+      cost: 500,
+      icon: '💎',
+      type: 'credits',
+      popular: true,
+      costType: 'real_money',
+      realCost: 2.99
     },
     {
-      id: 'free-hint',
-      name: 'Indizio Gratuito',
-      description: 'Ottieni un indizio senza spendere crediti',
-      cost: 50,
-      icon: <Zap className="text-pitch-green" size={24} />,
-      type: 'power-up'
+      id: 'credits_large',
+      name: '1200 Crediti',
+      description: 'Il miglior valore! +200 crediti bonus',
+      cost: 1200,
+      icon: '🏆',
+      type: 'credits',
+      costType: 'real_money',
+      realCost: 4.99
     },
     {
-      id: 'double-points',
-      name: 'Punti Doppi',
-      description: 'Raddoppia i punti per il prossimo livello',
-      cost: 75,
-      icon: <Star className="text-football-gold" size={24} />,
-      type: 'power-up'
+      id: 'premium_pack',
+      name: 'Pacchetto Premium',
+      description: '2000 crediti + 10 energia + 3 vite bonus',
+      cost: 2000,
+      icon: '👑',
+      type: 'power-up',
+      costType: 'real_money',
+      realCost: 7.99
+    },
+    {
+      id: 'starter_pack',
+      name: 'Pacchetto Starter',
+      description: '300 crediti + 5 energia',
+      cost: 300,
+      icon: '🎯',
+      type: 'power-up',
+      costType: 'real_money',
+      realCost: 1.49
+    },
+    {
+      id: 'weekly_special',
+      name: 'Offerta Settimanale',
+      description: '800 crediti + bonus mystery box',
+      cost: 800,
+      icon: '🎁',
+      type: 'power-up',
+      costType: 'real_money',
+      realCost: 3.49
     }
   ];
 
-  const handlePurchase = (item: ShopItem) => {
-    if (item.type === 'credits') {
-      // Simulate purchase - in real app would integrate with payment system
-      const amount = parseInt(item.name.split(' ')[0]);
-      onPurchaseCredits?.(amount);
+  const handlePurchase = async (item: ShopItem) => {
+    if (item.costType === 'real_money') {
+      // In a real app, this would integrate with payment providers
       toast({
-        title: "Acquisto completato!",
-        description: `Hai acquistato ${amount} crediti per €${item.cost}!`,
-      });
-    } else if (item.cost <= credits) {
-      toast({
-        title: "Acquisto completato!",
-        description: `Hai acquistato: ${item.name}`,
-      });
-    } else {
-      toast({
-        title: "Crediti insufficienti",
-        description: `Servono ${item.cost} crediti per questo oggetto`,
+        title: "Pagamento richiesto",
+        description: `Questa funzione richiede l'integrazione con un sistema di pagamento reale per €${item.realCost}`,
         variant: "destructive"
       });
+      return;
     }
+
+    if (credits < item.cost) {
+      toast({
+        title: "Crediti insufficienti",
+        description: `Servono ${item.cost} crediti per acquistare questo oggetto`,
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Handle in-game currency purchases
+    onPurchaseCredits(item.cost);
+    toast({
+      title: "Acquisto completato!",
+      description: `Hai acquistato ${item.name}`,
+    });
   };
 
   const getItemStyle = (item: ShopItem) => {
+    const baseClasses = "team-card p-6 hover:scale-105 transition-all cursor-pointer relative overflow-hidden";
+    
     if (item.popular) {
-      return 'bg-gradient-to-br from-pitch-green/20 to-accent/20 border-pitch-green/50 relative';
+      return `${baseClasses} ring-2 ring-football-gold border-football-gold`;
     }
-    if (item.type === 'credits') {
-      return 'bg-gradient-to-br from-football-gold/20 to-yellow-500/20 border-football-gold/30';
+    
+    if (item.type === 'power-up') {
+      return `${baseClasses} border-purple-500/50`;
     }
-    return 'bg-gradient-to-br from-muted/50 to-accent/20 border-border/50';
+    
+    return `${baseClasses} border-pitch-green/50`;
   };
 
   return (
     <div className="min-h-screen field-pattern p-4">
       <div className="max-w-2xl mx-auto space-y-6">
         {/* Header */}
-        <div className="text-center space-y-4 fade-in">
-          <div className="w-16 h-16 mx-auto bg-gradient-to-br from-football-gold to-yellow-500 rounded-full 
-                        flex items-center justify-center shadow-game">
-            <ShoppingCart className="text-primary-foreground" size={32} />
+        <div className="flex items-center justify-between">
+          <Button 
+            variant="ghost" 
+            onClick={onBackToMenu}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="mr-2" size={20} />
+            Menu
+          </Button>
+          <div className="flex items-center gap-2 text-football-gold">
+            <Coins size={16} />
+            {credits}
           </div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-football-gold to-yellow-500 bg-clip-text text-transparent">
-            Negozio Crediti
-          </h1>
-          <div className="flex items-center justify-center gap-2 text-lg">
-            <Coins className="text-football-gold" size={20} />
-            <span className="font-bold text-football-gold">{credits}</span>
-            <span className="text-muted-foreground">crediti disponibili</span>
-          </div>
+        </div>
+
+        <div className="text-center space-y-2">
+          <h1 className="text-3xl font-bold text-pitch-green">💰 Negozio</h1>
+          <p className="text-muted-foreground">
+            Potenzia la tua esperienza di gioco
+          </p>
         </div>
 
         {/* Shop Items */}
         <div className="grid gap-4">
-          {shopItems.map((item, index) => (
+          {shopItems.map((item) => (
             <Card 
-              key={item.id}
-              className={`team-card p-6 ${getItemStyle(item)} slide-up`}
-              style={{ animationDelay: `${index * 0.1}s` }}
+              key={item.id} 
+              className={getItemStyle(item)}
+              onClick={() => handlePurchase(item)}
             >
               {item.popular && (
-                <Badge className="absolute -top-2 -right-2 bg-pitch-green text-primary-foreground">
-                  Popolare
-                </Badge>
+                <div className="absolute -top-2 -right-2">
+                  <Badge className="bg-football-gold text-primary-foreground rotate-12">
+                    Più Venduto!
+                  </Badge>
+                </div>
               )}
               
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-background/50 flex items-center justify-center">
-                    {item.icon}
-                  </div>
-                  <div>
+                  <div className="text-4xl">{item.icon}</div>
+                  <div className="space-y-1">
                     <h3 className="font-bold text-lg">{item.name}</h3>
-                    <p className="text-sm text-muted-foreground max-w-xs">
-                      {item.description}
-                    </p>
+                    <p className="text-sm text-muted-foreground">{item.description}</p>
                   </div>
                 </div>
                 
-                <div className="text-right space-y-2">
-                  <div className="text-lg font-bold">
-                    {item.type === 'credits' ? (
-                      <div className="text-pitch-green">
-                        €{item.cost}
+                <div className="text-right">
+                  {item.costType === 'real_money' ? (
+                    <div className="space-y-1">
+                      <div className="text-2xl font-bold text-pitch-green">
+                        €{item.realCost}
                       </div>
-                    ) : (
-                      <div className="flex items-center gap-1 text-football-gold">
-                        <Coins size={16} />
+                      <div className="text-sm text-muted-foreground">
+                        Pagamento reale
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-1">
+                      <div className="text-2xl font-bold text-football-gold flex items-center gap-1">
+                        <Coins size={20} />
                         {item.cost}
                       </div>
-                    )}
-                  </div>
-                  <Button
-                    size="sm"
-                    className={`${
-                      item.type === 'credits' 
-                        ? 'bg-pitch-green hover:bg-pitch-green/80' 
-                        : item.cost <= credits 
-                          ? 'bg-football-gold hover:bg-football-gold/80' 
-                          : 'bg-muted'
-                    } text-primary-foreground`}
-                    onClick={() => handlePurchase(item)}
-                    disabled={item.type !== 'credits' && item.cost > credits}
-                  >
-                    {item.type === 'credits' ? 'Acquista' : 'Acquista'}
-                  </Button>
+                      <div className="text-sm text-muted-foreground">
+                        Crediti di gioco
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
+              
+              <Button 
+                className={`w-full mt-4 ${
+                  item.popular 
+                    ? 'bg-football-gold hover:bg-football-gold/90 text-primary-foreground' 
+                    : 'game-button'
+                }`}
+                disabled={item.costType === 'credits' && credits < item.cost}
+              >
+                {item.costType === 'real_money' ? '💳 Acquista Ora' : '🛒 Compra'}
+              </Button>
             </Card>
           ))}
         </div>
 
-        {/* Info Box */}
-        <Card className="team-card p-6 border-pitch-green/50">
-          <div className="text-center space-y-2">
-            <h3 className="font-bold text-lg text-pitch-green">Come ottenere crediti</h3>
-            <div className="text-sm text-muted-foreground space-y-1">
-              <p>• Completa i livelli per guadagnare crediti</p>
-              <p>• Più veloce indovini, più crediti ottieni</p>
-              <p>• Usa meno indizi per bonus maggiori</p>
-              <p>• Ora le squadre si rivelano automaticamente dopo risposte sbagliate!</p>
+        {/* Payment Info */}
+        <Card className="team-card p-6 bg-accent/20">
+          <div className="space-y-3">
+            <h3 className="font-bold text-center flex items-center justify-center gap-2">
+              <CreditCard className="text-pitch-green" size={20} />
+              Informazioni Pagamento
+            </h3>
+            <div className="text-sm text-muted-foreground space-y-2">
+              <div className="flex items-center gap-2">
+                <Shield className="text-pitch-green" size={16} />
+                <span>Pagamenti sicuri con crittografia SSL</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Star className="text-football-gold" size={16} />
+                <span>Supporto per PayPal, carte di credito e Google Pay</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <RefreshCw className="text-blue-500" size={16} />
+                <span>Acquisti ripristinati automaticamente</span>
+              </div>
+              <div className="text-xs text-center text-muted-foreground mt-4 p-3 bg-muted rounded">
+                💡 Nota: Questa è una demo. I pagamenti reali richiedono l'integrazione 
+                con Stripe, PayPal o altri provider di pagamento.
+              </div>
             </div>
           </div>
         </Card>
-
-        {/* Back Button */}
-        <Button 
-          variant="outline" 
-          className="w-full border-muted-foreground text-muted-foreground hover:bg-muted hover:text-foreground"
-          onClick={onBackToMenu}
-        >
-          <Home className="mr-2" size={20} />
-          Torna al Menu
-        </Button>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Player } from '../types/game';
 import { Eye, Lightbulb, SkipForward, Coins, Target, Trophy, Timer, Heart, Zap } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import { AdBanner } from './AdBanner';
 
 interface GamePageProps {
   player: Player;
@@ -21,11 +22,12 @@ interface GamePageProps {
   energy?: number;
   attemptsLeft?: number;
   onRevealNext: () => void;
-  onSubmitAnswer: (answer: string) => { correct: boolean; pointsEarned: number; creditsEarned: number; curiosity?: string; streak?: number };
+  onSubmitAnswer: (answer: string) => Promise<{ correct: boolean; pointsEarned: number; creditsEarned: number; curiosity?: string; streak?: number }>;
   onUseHint: (cost: number) => void;
   onSkipLevel: () => void;
   onBackToMenu: () => void;
   onBuyExtraLife?: () => void;
+  onWatchAd?: (rewardType: 'spin' | 'energy' | 'level_progress', amount: number) => void;
 }
 
 export const GamePage = ({ 
@@ -46,12 +48,21 @@ export const GamePage = ({
   onUseHint, 
   onSkipLevel,
   onBackToMenu,
-  onBuyExtraLife
+  onBuyExtraLife,
+  onWatchAd
 }: GamePageProps) => {
   const [answer, setAnswer] = useState('');
   const [showHints, setShowHints] = useState<{ [key: string]: boolean }>({});
+  const [showAdBanner, setShowAdBanner] = useState(false);
 
-  const handleSubmit = () => {
+  // Show ad banner every 3-4 levels
+  useEffect(() => {
+    if (level > 0 && (level % 3 === 0 || level % 4 === 0)) {
+      setShowAdBanner(true);
+    }
+  }, [level]);
+
+  const handleSubmit = async () => {
     if (!answer.trim()) {
       toast({
         title: "Inserisci una risposta",
@@ -61,7 +72,7 @@ export const GamePage = ({
       return;
     }
 
-    const result = onSubmitAnswer(answer);
+    const result = await onSubmitAnswer(answer);
     if (result.correct) {
       if (result.curiosity) {
         toast({
@@ -328,6 +339,17 @@ export const GamePage = ({
             <div>Squadre rivelate: {revealedTeams} / {player.career.length}</div>
           )}
         </div>
+
+        {/* Ad Banner */}
+        <AdBanner
+          level={level}
+          autoShow={true}
+          onAdCompleted={() => {
+            onWatchAd?.('level_progress', 1);
+            setShowAdBanner(false);
+          }}
+          onSkipAd={() => setShowAdBanner(false)}
+        />
       </div>
     </div>
   );

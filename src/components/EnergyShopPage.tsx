@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { EnergyState } from '../types/game';
-import { Battery, Clock, Coins, ArrowLeft, Zap, Video } from 'lucide-react';
+import { Battery, Clock, Coins, ArrowLeft, Zap, Video, Play } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import { GoogleAdsModal } from './GoogleAdsModal';
 
 interface EnergyShopPageProps {
   energy: EnergyState;
@@ -11,6 +13,7 @@ interface EnergyShopPageProps {
   timeToNextEnergy: number;
   onBuyEnergy: (amount: number) => void;
   onBackToMenu: () => void;
+  onWatchAd?: (rewardType: 'spin' | 'energy' | 'level_progress', amount: number) => void;
 }
 
 export const EnergyShopPage = ({ 
@@ -18,8 +21,10 @@ export const EnergyShopPage = ({
   credits, 
   timeToNextEnergy,
   onBuyEnergy, 
-  onBackToMenu 
+  onBackToMenu,
+  onWatchAd
 }: EnergyShopPageProps) => {
+  const [showAdModal, setShowAdModal] = useState(false);
 
   const handleBuyEnergy = (amount: number) => {
     const cost = amount * 20;
@@ -178,18 +183,29 @@ export const EnergyShopPage = ({
             </div>
           </Card>
 
-          {/* Watch Video Option (placeholder) */}
-          <Card className="team-card p-4 opacity-50">
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <h3 className="font-semibold">Guarda Video</h3>
-                <p className="text-sm text-muted-foreground">
-                  +1 energia guardando un annuncio
-                </p>
+          {/* Watch Video Option */}
+          <Card className="team-card p-4">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1">
+                  <h3 className="font-semibold">Guarda Video</h3>
+                  <p className="text-sm text-muted-foreground">
+                    +5 energia guardando un annuncio (1 volta al giorno)
+                  </p>
+                </div>
+                <div className="text-pitch-green">
+                  <Play size={20} />
+                </div>
               </div>
-              <Badge variant="outline" className="border-muted text-muted">
-                Presto disponibile
-              </Badge>
+              
+              <Button
+                className="w-full bg-pitch-green hover:bg-pitch-green/90 text-primary-foreground"
+                onClick={() => setShowAdModal(true)}
+                disabled={energy.current >= energy.max}
+              >
+                <Video className="mr-2" size={16} />
+                Guarda Annuncio per +5 Energia
+              </Button>
             </div>
           </Card>
         </div>
@@ -206,6 +222,17 @@ export const EnergyShopPage = ({
             </div>
           </div>
         </Card>
+
+        {/* Google Ads Modal */}
+        <GoogleAdsModal
+          isOpen={showAdModal}
+          onClose={() => setShowAdModal(false)}
+          adType="energy_refill"
+          onAdCompleted={(rewardType, amount) => {
+            onWatchAd?.(rewardType, amount);
+            setShowAdModal(false);
+          }}
+        />
       </div>
     </div>
   );

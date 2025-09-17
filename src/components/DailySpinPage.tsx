@@ -8,7 +8,7 @@ import { toast } from '@/hooks/use-toast';
 
 interface DailySpinPageProps {
   dailySpin: DailySpinState;
-  onSpin: () => SpinReward;
+  onSpin: () => Promise<SpinReward>;
   onBackToMenu: () => void;
 }
 
@@ -28,8 +28,8 @@ export const DailySpinPage = ({ dailySpin, onSpin, onBackToMenu }: DailySpinPage
 
     setSpinning(true);
     
-    setTimeout(() => {
-      const reward = onSpin();
+    setTimeout(async () => {
+      const reward = await onSpin();
       setLastReward(reward);
       setSpinning(false);
       
