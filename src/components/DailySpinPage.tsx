@@ -9,10 +9,10 @@ import { toast } from '@/hooks/use-toast';
 interface DailySpinPageProps {
   dailySpin: DailySpinState;
   onSpin: () => SpinReward;
-  onBack: () => void;
+  onBackToMenu: () => void;
 }
 
-export const DailySpinPage = ({ dailySpin, onSpin, onBack }: DailySpinPageProps) => {
+export const DailySpinPage = ({ dailySpin, onSpin, onBackToMenu }: DailySpinPageProps) => {
   const [spinning, setSpinning] = useState(false);
   const [lastReward, setLastReward] = useState<SpinReward | null>(null);
 
@@ -64,7 +64,7 @@ export const DailySpinPage = ({ dailySpin, onSpin, onBack }: DailySpinPageProps)
       <div className="max-w-md mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" onClick={onBack}>
+          <Button variant="ghost" size="sm" onClick={onBackToMenu}>
             <ArrowLeft size={20} />
           </Button>
           <h1 className="text-2xl font-bold text-pitch-green">Ruota della Fortuna</h1>

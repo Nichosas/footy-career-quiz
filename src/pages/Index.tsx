@@ -3,14 +3,14 @@ import { useGameState } from '../hooks/useGameState';
 import { useAuth } from '../hooks/useAuth';
 import AuthPage from '../components/AuthPage';
 import { HomePage } from '../components/HomePage';
-import GamePage from '../components/GamePage';
-import ResultPage from '../components/ResultPage';
+import { GamePage } from '../components/GamePage';
+import { ResultPage } from '../components/ResultPage';
 import LeaderboardDataPage from '../components/LeaderboardDataPage';
-import CreditShopPage from '../components/CreditShopPage';
-import EnergyShopPage from '../components/EnergyShopPage';
-import RulesPage from '../components/RulesPage';
-import ModeSelectionPage from '../components/ModeSelectionPage';
-import DailySpinPage from '../components/DailySpinPage';
+import { CreditShopPage } from '../components/CreditShopPage';
+import { EnergyShopPage } from '../components/EnergyShopPage';
+import { RulesPage } from '../components/RulesPage';
+import { ModeSelectionPage } from '../components/ModeSelectionPage';
+import { DailySpinPage } from '../components/DailySpinPage';
 
 const Index = () => {
   const gameState = useGameState();
@@ -51,7 +51,6 @@ const Index = () => {
       case 'mode-selection':
         return (
           <ModeSelectionPage
-            currentMode={gameState.gameState.gameMode}
             onSelectMode={(mode) => {
               gameState.setGameMode(mode);
               gameState.setGamePhase('menu');
@@ -62,14 +61,25 @@ const Index = () => {
       case 'playing':
         return (
           <GamePage
-            gameState={gameState.gameState}
+            player={gameState.gameState.currentPlayer!}
+            revealedTeams={gameState.gameState.revealedTeams}
+            credits={gameState.gameState.credits}
+            level={gameState.gameState.currentLevel}
+            score={gameState.gameState.score}
+            gameMode={gameState.gameState.gameMode}
+            lives={gameState.gameState.lives}
+            streak={gameState.gameState.streak}
+            timeLeft={gameState.gameState.timeLeft}
+            survivalScore={gameState.gameState.survivalScore}
+            energy={gameState.gameState.energy.current}
+            attemptsLeft={gameState.gameState.attemptsLeft}
+            onRevealNext={() => gameState.revealNextTeam()}
             onSubmitAnswer={async (answer) => {
               const result = await gameState.submitAnswer(answer);
-              return result;
+              return result || { correct: false, pointsEarned: 0, creditsEarned: 0 };
             }}
-            onUseHint={gameState.useHint}
-            onRevealTeam={gameState.revealNextTeam}
-            onSkip={gameState.skipLevel}
+            onUseHint={(cost) => gameState.useHint(cost)}
+            onSkipLevel={() => gameState.skipLevel()}
             onBackToMenu={() => gameState.setGamePhase('menu')}
           />
         );
@@ -84,13 +94,13 @@ const Index = () => {
               curiosity: gameState.gameState.currentPlayer?.curiosity,
               streak: gameState.gameState.streak
             }}
-            playerName={gameState.gameState.currentPlayer?.name || ''}
+            currentPlayer={gameState.gameState.currentPlayer}
+            level={gameState.gameState.currentLevel}
+            score={gameState.gameState.score}
+            gameState={gameState.gameState}
             onNextLevel={() => gameState.startNewGame()}
             onBackToMenu={() => gameState.setGamePhase('menu')}
-            gameMode={gameState.gameState.gameMode}
-            lives={gameState.gameState.lives}
-            canContinue={gameState.gameState.lives > 0}
-            timeExpired={gameState.gameState.timeExpired}
+            onRestart={() => gameState.startNewGame()}
           />
         );
       case 'leaderboard':
@@ -99,7 +109,7 @@ const Index = () => {
         return (
           <CreditShopPage
             credits={gameState.gameState.credits}
-            onPurchase={(amount) => gameState.buyCredits(amount, amount * 0.5)}
+            onPurchaseCredits={(amount) => gameState.buyCredits(amount, amount * 0.5)}
             onBackToMenu={() => gameState.setGamePhase('menu')}
           />
         );
@@ -108,7 +118,8 @@ const Index = () => {
           <EnergyShopPage
             credits={gameState.gameState.credits}
             energy={gameState.gameState.energy}
-            onPurchase={(amount) => gameState.buyEnergy(amount, amount * 20)}
+            timeToNextEnergy={10}
+            onBuyEnergy={(amount) => gameState.buyEnergy(amount, amount * 20)}
             onBackToMenu={() => gameState.setGamePhase('menu')}
           />
         );
@@ -118,8 +129,8 @@ const Index = () => {
         return (
           <DailySpinPage
             dailySpin={gameState.gameState.dailySpin}
-            onSpin={async () => {
-              const result = await gameState.performDailySpin();
+            onSpin={() => {
+              const result = gameState.performDailySpin();
               return result || { type: 'credits', amount: 0, description: 'Nessun premio' };
             }}
             onBackToMenu={() => gameState.setGamePhase('menu')}
